@@ -36,6 +36,9 @@ class BookmarksScreen extends StatefulWidget {
 class _BookmarksScreenState extends State<BookmarksScreen> {
   final _bookmarkService = BookmarkService();
 
+  String _fmt(int number) =>
+      formatNumber(number, widget.settingsController.numeralStyle);
+
   List<VerseBookmark> _allBookmarks = [];
   List<BookmarkCategory> _categories = [];
   String? _selectedCategoryId; // null = show all
@@ -344,8 +347,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'الآية ${getArabicNumber(bookmark.verse)}  •  '
-                            'الصفحة ${getArabicNumber(bookmark.pageNumber)}',
+                            'الآية ${_fmt(bookmark.verse)}  •  '
+                            'الصفحة ${_fmt(bookmark.pageNumber)}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
@@ -436,7 +439,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         child: Text(
                           notesCount == 0
                               ? 'لا توجد ملاحظات'
-                              : 'ملاحظات: ${getArabicNumber(notesCount)}'
+                              : 'ملاحظات: ${_fmt(notesCount)}'
                                     '${latestPreview != null ? ' • ${latestPreview.replaceAll('\n', ' ')}' : ''}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -555,8 +558,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'الآية ${getArabicNumber(bookmark.verse)} غير موجودة في هذه الرواية — '
-            'تم عرض الآية ${getArabicNumber(target.verse)}',
+            'الآية ${_fmt(bookmark.verse)} غير موجودة في هذه الرواية — '
+            'تم عرض الآية ${_fmt(target.verse)}',
           ),
         ),
       );
@@ -595,6 +598,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         child: VerseNotesManager(
           surah: surah,
           verse: verse,
+          numeralStyle: widget.settingsController.numeralStyle,
           onChanged: _reloadAndNotify, // refresh cache + notify parent
         ),
       ),
@@ -721,7 +725,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           title: const Text('حذف العلامة'),
           content: Text(
             'هل تريد حذف العلامة من سورة $surahName، '
-            'الآية ${getArabicNumber(bookmark.verse)}؟',
+            'الآية ${_fmt(bookmark.verse)}؟',
             style: TextStyle(
               fontSize: 16,
               fontFamily: FontFamily.arabicNumbersFontFamily.name,

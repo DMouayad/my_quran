@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show FontWeight;
+import 'dart:ui' show FontWeight, PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:my_quran/app/models.dart';
@@ -9,6 +9,7 @@ class SettingsService {
   static const String _appThemeKey = 'app_theme';
   static const String _trueBlackKey = 'true_black';
   static const String _hizbDisplayKey = 'hizb_display';
+  static const String _numeralStyleKey = 'numeral_style';
 
   final _prefs = SharedPreferencesAsync();
 
@@ -161,5 +162,40 @@ class SettingsService {
     } catch (e) {
       return HizbDisplay.hidden;
     }
+  }
+
+  Future<void> setNumeralStyle(NumeralStyle value) async {
+    await _prefs.setString(_numeralStyleKey, value.name);
+  }
+
+  /// First-run default (no saved preference): Western digits where the
+  /// device locale's region conventionally uses them — Algeria, Morocco
+  /// and Tunisia (CLDR ar-DZ/ar-MA/ar-TN default numbering system is
+  /// `latn`) — and Eastern Arabic numerals everywhere else, which is
+  /// also the historical app behaviour. The computed default is
+  /// persisted so it stays stable afterwards. An explicit user choice
+  /// in Settings always wins over this.
+  Future<NumeralStyle> loadNumeralStyle() async {
+    final name = await _prefs.getString(_numeralStyleKey);
+    if (name != null) {
+      try {
+        return NumeralStyle.values.byName(name);
+      } catch (e) {
+        // fall through to the device default below
+      }
+    }
+    final style = _defaultNumeralStyleForDevice();
+    unawaited(setNumeralStyle(style)); // persist first-run default
+    return style;
+  }
+
+  NumeralStyle _defaultNumeralStyleForDevice() {
+    final locale = PlatformDispatcher.instance.locale;
+    if (locale.languageCode == 'en') return NumeralStyle.western;
+    const westernDigitRegions = {'DZ', 'MA', 'TN'};
+    if (westernDigitRegions.contains(locale.countryCode)) {
+      return NumeralStyle.western;
+    }
+    return NumeralStyle.arabicIndic;
   }
 }

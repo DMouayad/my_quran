@@ -32,6 +32,7 @@ class SettingsController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _useTrueBlackBgColor = false;
   HizbDisplay _hizbDisplay = HizbDisplay.hidden;
+  NumeralStyle _numeralStyle = NumeralStyle.arabicIndic;
   bool _isSwitchingDataset = false;
 
   // ── Getters ──
@@ -72,6 +73,7 @@ class SettingsController extends ChangeNotifier {
   DynamicSchemeColors? get deviceLightScheme => _deviceLightScheme;
   DynamicSchemeColors? get deviceDarkScheme => _deviceDarkScheme;
   HizbDisplay get hizbDisplay => _hizbDisplay;
+  NumeralStyle get numeralStyle => _numeralStyle;
 
   FontWeight get fontWeightForCurrentFamily =>
       fontFamily == FontFamily.rustam ? FontWeight.w500 : _fontWeight;
@@ -134,6 +136,12 @@ class SettingsController extends ChangeNotifier {
   set hizbDisplay(HizbDisplay value) {
     _hizbDisplay = value;
     settingsService.setHizbDisplay(value);
+    notifyListeners();
+  }
+
+  set numeralStyle(NumeralStyle value) {
+    _numeralStyle = value;
+    settingsService.setNumeralStyle(value);
     notifyListeners();
   }
   // ── Actions ──
@@ -217,6 +225,7 @@ class SettingsController extends ChangeNotifier {
     _textAlign = await settingsService.loadTextAlign();
     _useTrueBlackBgColor = await settingsService.loadUseTrueBlackBgColor();
     _hizbDisplay = await settingsService.loadHizbDisplay();
+    _numeralStyle = await settingsService.loadNumeralStyle();
 
     unawaited(_applyWakelock());
 

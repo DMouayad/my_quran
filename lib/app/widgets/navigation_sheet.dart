@@ -4,11 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:my_quran/app/models.dart';
+import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/quran/quran.dart';
 
 class QuranNavigationBottomSheet extends StatefulWidget {
-  const new({required this.initialPage, required this.onNavigate, super.key});
+  const new({
+    required this.initialPage,
+    required this.onNavigate,
+    required this.numeralStyle,
+    super.key,
+  });
 
+  final NumeralStyle numeralStyle;
   final int initialPage;
   final void Function({
     required int page,
@@ -379,21 +386,12 @@ class _QuranNavigationBottomSheetState
   Widget _buildItem(int number) {
     final colorScheme = Theme.of(context).colorScheme;
     return Text(
-      _toArabicNumber(number),
+      formatNumber(number, widget.numeralStyle),
       style: TextStyle(
         fontSize: 21,
         color: colorScheme.onSurface,
         fontFamily: FontFamily.arabicNumbersFontFamily.name,
       ),
     );
-  }
-
-  String _toArabicNumber(int number) {
-    const arabicNumerals = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return number
-        .toString()
-        .split('')
-        .map((digit) => arabicNumerals[int.parse(digit)])
-        .join();
   }
 }

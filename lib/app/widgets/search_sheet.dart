@@ -13,11 +13,13 @@ class QuranSearchBottomSheet extends StatefulWidget {
   const new({
     required this.verseFontFamily,
     required this.onNavigateToPage,
+    required this.numeralStyle,
     super.key,
   });
 
   final void Function(int page, {int? surah, int? verse}) onNavigateToPage;
   final FontFamily verseFontFamily;
+  final NumeralStyle numeralStyle;
 
   @override
   State<QuranSearchBottomSheet> createState() => _QuranSearchBottomSheetState();
@@ -284,6 +286,7 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
               final hit = hits[index];
               return SearchResultItem(
                 verseFontFamily: widget.verseFontFamily,
+                numeralStyle: widget.numeralStyle,
                 hit: hit,
                 effectiveMode: _response.effectiveMode,
                 onTap: () {
@@ -328,6 +331,7 @@ class SearchResultItem extends StatelessWidget {
     required this.hit,
     required this.effectiveMode,
     required this.onTap,
+    required this.numeralStyle,
     super.key,
   });
 
@@ -335,6 +339,7 @@ class SearchResultItem extends StatelessWidget {
   final SearchMatchMode effectiveMode;
   final VoidCallback onTap;
   final FontFamily verseFontFamily;
+  final NumeralStyle numeralStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -366,7 +371,7 @@ class SearchResultItem extends StatelessWidget {
                   ),
                   child: Text(
                     '${Quran.instance.getSurahNameArabic(hit.surah)} - '
-                    '${getArabicNumber(hit.verse)}',
+                    '${formatNumber(hit.verse, numeralStyle)}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,

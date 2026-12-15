@@ -48,8 +48,10 @@ class QuranPageTextCache {
   // Bump this when Quran.data changes (i.e., switching JSON dataset).
   int _revision = 0;
 
-  // LRU: key = (revision, pageNumber)
-  final _lru = <({int rev, int page}), QuranPageTextModel>{};
+  // LRU: key = (revision, pageNumber, numeralStyle) — the style is part
+  // of the key because verse-end symbols embed formatted digits.
+  final _lru =
+      <({int rev, int page, NumeralStyle style}), QuranPageTextModel>{};
   final int maxEntries = 30;
 
   void invalidateForNewQuranData() {
@@ -57,8 +59,8 @@ class QuranPageTextCache {
     _lru.clear();
   }
 
-  QuranPageTextModel get(int pageNumber) {
-    final key = (rev: _revision, page: pageNumber);
+  QuranPageTextModel get(int pageNumber, NumeralStyle numeralStyle) {
+    final key = (rev: _revision, page: pageNumber, style: numeralStyle);
 
     final cached = _lru.remove(key);
     if (cached != null) {
@@ -66,7 +68,7 @@ class QuranPageTextCache {
       return cached;
     }
 
-    final built = _build(pageNumber);
+    final built = _build(pageNumber, numeralStyle);
     _lru[key] = built;
 
     while (_lru.length > maxEntries) {
@@ -75,7 +77,7 @@ class QuranPageTextCache {
     return built;
   }
 
-  QuranPageTextModel _build(int pageNumber) {
+  QuranPageTextModel _build(int pageNumber, NumeralStyle numeralStyle) {
     final rawData = Quran.instance.getPageData(pageNumber);
     final surahs = <SurahInPage>[];
 
@@ -106,7 +108,7 @@ class QuranPageTextCache {
 
     final blocks = <SurahBlockText>[];
     for (final surah in surahs) {
-      blocks.add(_buildSurahBlockText(surah));
+      blocks.add(_buildSurahBlockText(surah, numeralStyle));
     }
 
     return QuranPageTextModel(
@@ -116,7 +118,10 @@ class QuranPageTextCache {
     );
   }
 
-  SurahBlockText _buildSurahBlockText(SurahInPage surah) {
+  SurahBlockText _buildSurahBlockText(
+    SurahInPage surah,
+    NumeralStyle numeralStyle,
+  ) {
     final segments = <VerseSegment>[];
     var charCount = 0;
 
@@ -127,7 +132,10 @@ class QuranPageTextCache {
       charCount += text.length;
 
       // Put spaces here so they are part of the symbol span.
-      final symbol = Quran.instance.getVerseEndSymbol(verse.number);
+      final symbol = Quran.instance.getVerseEndSymbol(
+        verse.number,
+        arabicNumeral: !numeralStyle.isWestern,
+      );
       final symbolText = ' $symbol '; // tweak spacing as you like
       charCount += symbolText.length;
 

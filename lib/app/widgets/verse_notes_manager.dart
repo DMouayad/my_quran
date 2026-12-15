@@ -10,11 +10,13 @@ class VerseNotesManager extends StatefulWidget {
     required this.surah,
     required this.verse,
     required this.onChanged,
+    required this.numeralStyle,
     super.key,
   });
 
   final int surah;
   final int verse;
+  final NumeralStyle numeralStyle;
   final Future<void> Function() onChanged;
 
   @override
@@ -97,7 +99,7 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
                 Expanded(
                   child: Text(
                     'ملاحظات • سورة $surahName •'
-                    ' الآية ${getArabicNumber(widget.verse)}',
+                    ' الآية ${formatNumber(widget.verse, widget.numeralStyle)}',
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),

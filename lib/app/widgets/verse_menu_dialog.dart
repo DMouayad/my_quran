@@ -20,6 +20,7 @@ class VerseMenuDialog extends StatefulWidget {
     required this.surah,
     required this.verse,
     required this.fontSize,
+    required this.numeralStyle,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class VerseMenuDialog extends StatefulWidget {
   final Verse verse;
   final FontFamily fontFamily;
   final double fontSize;
+  final NumeralStyle numeralStyle;
 
   @override
   State<VerseMenuDialog> createState() => _VerseMenuDialogState();
@@ -324,7 +326,7 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
                   const Text(' - '),
                   const Text('الآية '),
                   Text(
-                    getArabicNumber(widget.verse.number),
+                    formatNumber(widget.verse.number, widget.numeralStyle),
                     style: TextStyle(
                       fontFamily: FontFamily.arabicNumbersFontFamily.name,
                     ),
@@ -424,6 +426,7 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
         child: VerseNotesManager(
           surah: widget.surah,
           verse: widget.verse.number,
+          numeralStyle: widget.numeralStyle,
           onChanged: _loadNotes,
         ),
       ),
@@ -445,8 +448,9 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
       widget.surah,
       widget.verse.number,
     );
+    final verseLabel = formatNumber(widget.verse.number, widget.numeralStyle);
     final textToCopy =
-        'سورة $surahName - الآية {${getArabicNumber(widget.verse.number)}}\n'
+        'سورة $surahName - الآية {$verseLabel}\n'
         '"$verseInPlainText"\n';
     Clipboard.setData(ClipboardData(text: textToCopy));
   }

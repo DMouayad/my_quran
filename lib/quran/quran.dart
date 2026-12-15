@@ -407,7 +407,15 @@ class Quran {
   String getVerseEndSymbol(int verseNumber, {bool arabicNumeral = true}) {
     final digits = verseNumber.toString().split('').toList();
 
-    if (!arabicNumeral) return '\u06dd$verseNumber';
+    // Latin digits cannot use U+06DD: it is a combining enclosing mark
+    // that only forms its ornament ligature with Eastern Arabic digit
+    // glyphs (and the other bundled Qur'an fonts have no Latin digits
+    // at all, so fallback fonts drew the digits outside the ornament).
+    // Ornate parentheses (U+FD3E/U+FD3F) are standalone glyphs and
+    // enclose Latin digits without needing a ligature. The symbol span
+    // is rendered in the Warsh font in this mode — the only bundled
+    // font containing both these brackets and Latin digits.
+    if (!arabicNumeral) return '\ufd3f$verseNumber\ufd3e';
     final verseNumBuffer = StringBuffer();
 
     const arabicNumbers = {

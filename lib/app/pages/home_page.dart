@@ -483,6 +483,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void showSearch() {
     final searchWidget = QuranSearchBottomSheet(
       verseFontFamily: widget.settingsController.fontFamily,
+      numeralStyle: widget.settingsController.numeralStyle,
       onNavigateToPage: (page, {surah, verse}) {
         _jumpToPage(page, highlightSurah: surah, highlightVerse: verse);
       },
@@ -571,6 +572,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 useSafeArea: true,
                 constraints: const BoxConstraints(maxHeight: 600),
                 builder: (_) => QuranNavigationBottomSheet(
+                  numeralStyle: widget.settingsController.numeralStyle,
                   initialPage: _currentPositionNotifier.value.pageNumber,
                   onNavigate:
                       ({required page, required surah, required verse}) =>
@@ -628,7 +630,10 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                          builder: (_) => const NotesScreen(),
+                          builder: (_) => NotesScreen(
+                            numeralStyle:
+                                widget.settingsController.numeralStyle,
+                          ),
                         ),
                       );
                     },
@@ -891,15 +896,17 @@ class QuranPageWidget extends StatefulWidget {
 }
 
 class _QuranPageWidgetState extends State<QuranPageWidget> {
-  // Track to detect actual font changes
+  // Track to detect actual font/numeral changes
   late FontFamily _lastFontFamily;
   late FontWeight _lastFontWeight;
+  late NumeralStyle _lastNumeralStyle;
 
   @override
   void initState() {
     super.initState();
     _lastFontFamily = widget.settingsController.fontFamily;
     _lastFontWeight = widget.settingsController.fontWeight;
+    _lastNumeralStyle = widget.settingsController.numeralStyle;
     widget.settingsController.addListener(_onSettingsChanged);
   }
 
@@ -921,10 +928,14 @@ class _QuranPageWidgetState extends State<QuranPageWidget> {
   void _onSettingsChanged() {
     final newFamily = widget.settingsController.fontFamily;
     final newWeight = widget.settingsController.fontWeight;
+    final newStyle = widget.settingsController.numeralStyle;
 
-    if (newFamily != _lastFontFamily || newWeight != _lastFontWeight) {
+    if (newFamily != _lastFontFamily ||
+        newWeight != _lastFontWeight ||
+        newStyle != _lastNumeralStyle) {
       _lastFontFamily = newFamily;
       _lastFontWeight = newWeight;
+      _lastNumeralStyle = newStyle;
       _rebuild();
     }
   }
@@ -951,6 +962,7 @@ class _QuranPageWidgetState extends State<QuranPageWidget> {
             surah: surah,
             fontSize: widget.fontSizeController.fontSize,
             fontFamily: widget.settingsController.fontFamily,
+            numeralStyle: widget.settingsController.numeralStyle,
             verse: (
               number: verseNumber,
               text:
@@ -991,7 +1003,10 @@ class _QuranPageWidgetState extends State<QuranPageWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final pageModel = QuranPageTextCache.instance.get(widget.pageNumber);
+    final pageModel = QuranPageTextCache.instance.get(
+      widget.pageNumber,
+      widget.settingsController.numeralStyle,
+    );
     final baseFontSize =
         widget.fontSizeController.verseFontSize * widget.scaleFactor;
     final symbolFontSize =
@@ -1018,6 +1033,7 @@ class _QuranPageWidgetState extends State<QuranPageWidget> {
                   surah: pageModel.surahs[i],
                   fontSize: headerFontSize,
                   fontFamily: fontFamily,
+                  numeralStyle: widget.settingsController.numeralStyle,
                 ),
                 if (pageModel.surahs[i].hasBasmala || fontFamily.isWarsh)
                   _Basmala(
@@ -1059,11 +1075,13 @@ class _SurahHeader extends StatelessWidget {
     required this.surah,
     required this.fontSize,
     required this.fontFamily,
+    required this.numeralStyle,
   });
 
   final SurahInPage surah;
   final double fontSize;
   final FontFamily fontFamily;
+  final NumeralStyle numeralStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -1091,7 +1109,7 @@ class _SurahHeader extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('ترتيبها'),
-                  Text('(${getArabicNumber(surah.surahNumber)})'),
+                  Text('(${formatNumber(surah.surahNumber, numeralStyle)})'),
                 ],
               ),
             ),
@@ -1112,7 +1130,7 @@ class _SurahHeader extends StatelessWidget {
                 children: [
                   const Text('آياتها'),
                   Text(
-                    '(${getArabicNumber(Quran.instance.getVerseCount(surah.surahNumber))})',
+                    '(${formatNumber(Quran.instance.getVerseCount(surah.surahNumber), numeralStyle)})',
                   ),
                 ],
               ),
@@ -1357,7 +1375,12 @@ class _SurahTextBlockState extends State<_SurahTextBlock> {
         ..color = highlightBg,
     );
 
-    final symbolFontFamily = isWarsh
+    // Western verse-end markers (﴿12﴾) need a font with both the ornate
+    // parentheses and Latin digits — only the Warsh font has both among
+    // the bundled fonts (see Quran.getVerseEndSymbol).
+    final symbolFontFamily = widget.settingsController.numeralStyle.isWestern
+        ? FontFamily.warsh.name
+        : isWarsh
         ? FontFamily.warsh.name
         : FontFamily.arabicNumbersFontFamily.name;
 

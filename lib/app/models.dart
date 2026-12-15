@@ -315,6 +315,18 @@ enum HizbDisplay {
   bool get withQuarter => this == replaceJuzWithQuarter;
 }
 
+/// Which digit set to display numbers in (page, verse, surah, juz, …).
+enum NumeralStyle {
+  /// Eastern Arabic numerals: ٠١٢٣٤٥٦٧٨٩
+  arabicIndic,
+
+  /// Western/Latin numerals: 0123456789 (used e.g. in Algeria, Morocco
+  /// and Tunisia — CLDR locales ar-DZ/ar-MA/ar-TN default to `latn`).
+  western;
+
+  bool get isWestern => this == western;
+}
+
 enum SearchMatchMode {
   auto,
   exact,
