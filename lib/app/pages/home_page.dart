@@ -1375,7 +1375,12 @@ class _SurahTextBlockState extends State<_SurahTextBlock> {
         ..color = highlightBg,
     );
 
-    final symbolFontFamily = isWarsh
+    // Western verse-end markers (﴿12﴾) need a font with both the ornate
+    // parentheses and Latin digits — only the Warsh font has both among
+    // the bundled fonts (see Quran.getVerseEndSymbol).
+    final symbolFontFamily = widget.settingsController.numeralStyle.isWestern
+        ? FontFamily.warsh.name
+        : isWarsh
         ? FontFamily.warsh.name
         : FontFamily.arabicNumbersFontFamily.name;
 
