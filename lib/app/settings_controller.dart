@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:ui' show FontWeight;
 
 import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
-import 'package:flutter/material.dart' show ColorScheme, ThemeMode;
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:my_quran/app/models.dart';
+import 'package:my_quran/app/theme.dart';
 import 'package:my_quran/app/services/search_service.dart';
 import 'package:my_quran/app/services/settings_service.dart';
 import 'package:my_quran/quran/quran.dart';
@@ -26,8 +27,8 @@ class SettingsController extends ChangeNotifier {
 
   TextAlignOption _textAlign = TextAlignOption.justify;
   bool _supportsDynamicColor = false;
-  ColorScheme? _deviceLightScheme;
-  ColorScheme? _deviceDarkScheme;
+  DynamicSchemeColors? _deviceLightScheme;
+  DynamicSchemeColors? _deviceDarkScheme;
   ThemeMode _themeMode = ThemeMode.system;
   bool _useTrueBlackBgColor = false;
   HizbDisplay _hizbDisplay = HizbDisplay.hidden;
@@ -68,8 +69,8 @@ class SettingsController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get useTrueBlackBgColor => _useTrueBlackBgColor;
 
-  ColorScheme? get deviceLightScheme => _deviceLightScheme;
-  ColorScheme? get deviceDarkScheme => _deviceDarkScheme;
+  DynamicSchemeColors? get deviceLightScheme => _deviceLightScheme;
+  DynamicSchemeColors? get deviceDarkScheme => _deviceDarkScheme;
   HizbDisplay get hizbDisplay => _hizbDisplay;
 
   FontWeight get fontWeightForCurrentFamily =>
@@ -195,8 +196,8 @@ class SettingsController extends ChangeNotifier {
 
   void setDynamicColorSupport({
     required bool supported,
-    ColorScheme? lightScheme,
-    ColorScheme? darkScheme,
+    DynamicSchemeColors? lightScheme,
+    DynamicSchemeColors? darkScheme,
   }) {
     _supportsDynamicColor = supported;
     _deviceLightScheme = lightScheme;

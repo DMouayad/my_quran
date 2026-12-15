@@ -66,10 +66,29 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return DynamicColorBuilder(
       builder: (lightDynamic, darkDynamic) {
+        // dynamic_color 2.x schemes come from package:material_ui, a
+        // different ColorScheme type than flutter/material's, so carry
+        // over only the colors the app uses (see DynamicSchemeColors).
+        final DynamicSchemeColors? lightScheme = lightDynamic == null
+            ? null
+            : (
+                primary: lightDynamic.primary,
+                secondary: lightDynamic.secondary,
+                tertiary: lightDynamic.tertiary,
+                primaryContainer: lightDynamic.primaryContainer,
+              );
+        final DynamicSchemeColors? darkScheme = darkDynamic == null
+            ? null
+            : (
+                primary: darkDynamic.primary,
+                secondary: darkDynamic.secondary,
+                tertiary: darkDynamic.tertiary,
+                primaryContainer: darkDynamic.primaryContainer,
+              );
         settingsController.setDynamicColorSupport(
           supported: lightDynamic != null,
-          lightScheme: lightDynamic,
-          darkScheme: darkDynamic,
+          lightScheme: lightScheme,
+          darkScheme: darkScheme,
         );
 
         return ListenableBuilder(
@@ -84,8 +103,8 @@ class MyApp extends StatelessWidget {
             final themes = buildThemes(
               appTheme,
               themeMode: settingsController.themeMode,
-              deviceLightScheme: lightDynamic,
-              deviceDarkScheme: darkDynamic,
+              deviceLightScheme: lightScheme,
+              deviceDarkScheme: darkScheme,
             );
 
             return MaterialApp(

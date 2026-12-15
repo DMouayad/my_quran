@@ -3,11 +3,23 @@ import 'package:my_quran/app/models.dart';
 
 const _seedColor = Color(0xFF0F766E);
 
+/// The dynamic colors taken from a device [ColorScheme].
+///
+/// `dynamic_color` 2.x returns `material_ui` color schemes, which are a
+/// different type from the `flutter/material` [ColorScheme] used by the
+/// rest of the app, so only the colors actually needed are carried over.
+typedef DynamicSchemeColors = ({
+  Color primary,
+  Color secondary,
+  Color tertiary,
+  Color primaryContainer,
+});
+
 ({ThemeData theme, ThemeData? darkTheme}) buildThemes(
   AppTheme appTheme, {
   ThemeMode themeMode = ThemeMode.system,
-  ColorScheme? deviceLightScheme,
-  ColorScheme? deviceDarkScheme,
+  DynamicSchemeColors? deviceLightScheme,
+  DynamicSchemeColors? deviceDarkScheme,
 }) {
   return switch (appTheme) {
     AppTheme.myQuran => switch (themeMode) {
@@ -68,7 +80,7 @@ ThemeData _buildMyQuranDark() {
   );
 }
 
-ThemeData _buildDynamicLight(ColorScheme? deviceScheme) {
+ThemeData _buildDynamicLight(DynamicSchemeColors? deviceScheme) {
   final seedColor = deviceScheme?.primary ?? Colors.blue;
   final colorScheme = ColorScheme.fromSeed(
     seedColor: seedColor,
@@ -82,7 +94,7 @@ ThemeData _buildDynamicLight(ColorScheme? deviceScheme) {
   );
 }
 
-ThemeData _buildDynamicDark(ColorScheme? deviceScheme) {
+ThemeData _buildDynamicDark(DynamicSchemeColors? deviceScheme) {
   final seedColor = deviceScheme?.primary ?? Colors.blue;
   final colorScheme = ColorScheme.fromSeed(
     brightness: Brightness.dark,

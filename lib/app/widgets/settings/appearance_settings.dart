@@ -204,7 +204,7 @@ class ThemeTilesPicker extends StatelessWidget {
   final AppTheme selected;
   final ValueChanged<AppTheme> onChanged;
   final bool supportsDynamic;
-  final ColorScheme? deviceLightScheme;
+  final DynamicSchemeColors? deviceLightScheme;
 
   @override
   Widget build(BuildContext context) {

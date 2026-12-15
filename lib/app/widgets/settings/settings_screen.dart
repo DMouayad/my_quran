@@ -6,6 +6,7 @@ import 'package:my_quran/app/font_size_controller.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/backup_service.dart';
 import 'package:my_quran/app/settings_controller.dart';
+import 'package:my_quran/app/theme.dart';
 import 'package:my_quran/app/utils.dart';
 part 'general_settings.dart';
 part 'appearance_settings.dart';
@@ -46,9 +47,8 @@ class SettingsScreen extends StatelessWidget {
           Expanded(
             child: Text(
               _sectionTitle(section),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           const CloseButton(),
@@ -303,9 +303,8 @@ void _switchDataset(
   unawaited(() async {
     final switched = await settingsController.switchDataset(next);
     if (switched == false && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('تعذر تحميل الرواية')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('تعذر تحميل الرواية')));
     }
   }());
 }
@@ -400,7 +399,6 @@ class _ToggleRow extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.subtitle,
-    this.padding,
   });
 
   final IconData icon;
@@ -409,7 +407,6 @@ class _ToggleRow extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
   final bool enabled;
-  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -437,16 +434,12 @@ class _ActionRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.subtitle,
-    this.iconColor,
-    this.destructive = false,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
-  final Color? iconColor;
-  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +449,6 @@ class _ActionRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       onTap: onTap,
-      iconColor: destructive ? scheme.error : iconColor,
       trailing: Icon(
         Icons.chevron_right,
         color: scheme.onSurfaceVariant.applyOpacity(0.6),

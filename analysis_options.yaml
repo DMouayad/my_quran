@@ -11,7 +11,11 @@ analyzer:
     - lib/generated/**
     - lib/di/*.config.dart
     - test/**/*.mocks.dart
-    - /**.md
+    - "**.md"
+    - android/**
+    - web/**
+    - windows/**
+    - linux/**
 
 formatter:
   trailing_commas: automate
