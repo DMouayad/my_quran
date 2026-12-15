@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/bookmark_service.dart';
 import 'package:my_quran/app/utils.dart';
@@ -32,59 +33,53 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('إدارة التصنيفات'),
-          actions: !isCompactWidth(context)
-              ? <Widget>[addCategoryButton(context, showLable: true)]
-              : null,
-        ),
-        floatingActionButton: isCompactWidth(context)
-            ? addCategoryButton(context)
+    final l10n = context.l10n;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.manageCategories),
+        actions: !isCompactWidth(context)
+            ? <Widget>[addCategoryButton(context, showLable: true)]
             : null,
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _categories.isEmpty
-            ? const Center(child: Text('لا توجد تصنيفات'))
-            : ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                itemCount: _categories.length,
-                itemBuilder: (context, index) {
-                  final cat = _categories[index];
-                  final isDefault = cat.id == 'default';
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: cat.color,
-                      radius: 16,
-                    ),
-                    title: Text(cat.title),
-                    subtitle: isDefault
-                        ? const Text('التصنيف الافتراضي')
-                        : null,
-                    trailing: isDefault
-                        ? null
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () => _editCategory(cat),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.delete_outline,
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                                onPressed: () => _deleteCategory(cat),
-                              ),
-                            ],
-                          ),
-                  );
-                },
-              ),
       ),
+      floatingActionButton: isCompactWidth(context)
+          ? addCategoryButton(context)
+          : null,
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _categories.isEmpty
+          ? Center(child: Text(l10n.noCategories))
+          : ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: _categories.length,
+              itemBuilder: (context, index) {
+                final cat = _categories[index];
+                final isDefault = cat.id == 'default';
+                return ListTile(
+                  leading: CircleAvatar(backgroundColor: cat.color, radius: 16),
+                  title: Text(context.localizedCategoryTitle(cat)),
+                  subtitle: isDefault ? Text(l10n.defaultCategory) : null,
+                  trailing: isDefault
+                      ? null
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _editCategory(cat),
+                            ),
+                            IconButton(
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              onPressed: () => _deleteCategory(cat),
+                            ),
+                          ],
+                        ),
+                );
+              },
+            ),
     );
   }
 
@@ -95,7 +90,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
         padding: const .all(10),
         child: TextButton.icon(
           label: Text(
-            'إضافة تصنيف جديد',
+            context.l10n.addNewCategory,
             style: context.textTheme.bodyLarge?.copyWith(
               color: context.colorScheme.primary,
             ),
@@ -122,10 +117,10 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     final result = await showDialog<BookmarkCategory>(
       context: context,
       builder: (ctx) => _CategoryFormDialog(
-        title: 'تصنيف جديد',
+        title: ctx.l10n.newCategory,
         titleController: titleController,
         initialColor: selectedColor,
-        actionLabel: 'إنشاء',
+        actionLabel: ctx.l10n.create,
       ),
     );
 
@@ -141,11 +136,11 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     final result = await showDialog<BookmarkCategory>(
       context: context,
       builder: (ctx) => _CategoryFormDialog(
-        title: 'تعديل التصنيف',
+        title: ctx.l10n.editCategory,
         titleController: titleController,
         initialColor: cat.color,
         existingId: cat.id,
-        actionLabel: 'حفظ',
+        actionLabel: ctx.l10n.save,
       ),
     );
 
@@ -158,28 +153,24 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
   Future<void> _deleteCategory(BookmarkCategory cat) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Text('حذف التصنيف'),
-          content: Text(
-            'هل تريد حذف تصنيف "${cat.title}"؟\n'
-            'سيتم نقل العلامات المرتبطة به إلى التصنيف الافتراضي.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(ctx).colorScheme.error,
-              ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('حذف'),
-            ),
-          ],
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.l10n.deleteCategory),
+        content: Text(
+          ctx.l10n.deleteCategoryConfirm(ctx.localizedCategoryTitle(cat)),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.l10n.delete),
+          ),
+        ],
       ),
     );
 
@@ -239,84 +230,79 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: AlertDialog(
-        title: Text(widget.title),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: widget.titleController,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'اسم التصنيف',
-                  isDense: true,
-                  border: OutlineInputBorder(),
-                ),
+    final l10n = context.l10n;
+
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: widget.titleController,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: l10n.categoryName,
+                isDense: true,
+                border: const OutlineInputBorder(),
               ),
-              const SizedBox(height: 8),
-              const Text('اللون'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _colors.map((color) {
-                  final isSelected = _selectedColor == color;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedColor = color),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: isSelected
-                            ? Border.all(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 3,
-                              )
-                            : null,
-                      ),
-                      child: isSelected
-                          ? const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 20,
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.color),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _colors.map((color) {
+                final isSelected = _selectedColor == color;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedColor = color),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: isSelected
+                          ? Border.all(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              width: 3,
                             )
                           : null,
                     ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
+                    child: isSelected
+                        ? const Icon(Icons.check, color: Colors.white, size: 20)
+                        : null,
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final title = widget.titleController.text.trim();
-              if (title.isEmpty) return;
-              final cat = BookmarkCategory(
-                id:
-                    widget.existingId ??
-                    'cat_${DateTime.now().millisecondsSinceEpoch}',
-                title: title,
-                color: _selectedColor,
-              );
-              Navigator.pop(context, cat);
-            },
-            child: Text(widget.actionLabel),
-          ),
-        ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final title = widget.titleController.text.trim();
+            if (title.isEmpty) return;
+            final cat = BookmarkCategory(
+              id:
+                  widget.existingId ??
+                  'cat_${DateTime.now().millisecondsSinceEpoch}',
+              title: title,
+              color: _selectedColor,
+            );
+            Navigator.pop(context, cat);
+          },
+          child: Text(widget.actionLabel),
+        ),
+      ],
     );
   }
 }

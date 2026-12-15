@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/search/processor.dart';
 import 'package:my_quran/app/services/search_service.dart';
@@ -116,7 +117,7 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
               textDirection: TextDirection.rtl,
               style: const TextStyle(letterSpacing: 0),
               decoration: InputDecoration(
-                hintText: 'ابحث عن آية...',
+                hintText: context.l10n.searchForVerseHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _controller.text.isNotEmpty
                     ? IconButton(
@@ -167,15 +168,19 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
           : _response.effectiveMode;
     }
 
+    final l10n = context.l10n;
+
     String operatorLabel(SearchOperator op) => switch (op) {
-      SearchOperator.and => 'جميع الكلمات',
-      SearchOperator.or => 'أي كلمة',
+      SearchOperator.and => l10n.searchOperatorAllWords,
+      SearchOperator.or => l10n.searchOperatorAnyWord,
     };
 
     Widget countWidget() {
       if (total == 0) return const SizedBox.shrink();
       return Text(
-        _response.isTruncated ? 'عرض $shown من $total' : 'عدد النتائج: $total',
+        _response.isTruncated
+            ? l10n.searchShowingOf(shown, total)
+            : l10n.searchResultsCount(total),
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
@@ -193,11 +198,23 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
       return SegmentedButton<SearchMatchMode>(
         showSelectedIcon: false,
         style: const ButtonStyle(visualDensity: VisualDensity.comfortable),
-        segments: const [
-          ButtonSegment(value: SearchMatchMode.exact, label: Text('مطابق')),
-          ButtonSegment(value: SearchMatchMode.prefix, label: Text('بداية')),
-          ButtonSegment(value: SearchMatchMode.contains, label: Text('داخل')),
-          ButtonSegment(value: SearchMatchMode.flexible, label: Text('مرن')),
+        segments: [
+          ButtonSegment(
+            value: SearchMatchMode.exact,
+            label: Text(l10n.searchMatchExact),
+          ),
+          ButtonSegment(
+            value: SearchMatchMode.prefix,
+            label: Text(l10n.searchMatchPrefix),
+          ),
+          ButtonSegment(
+            value: SearchMatchMode.contains,
+            label: Text(l10n.searchMatchContains),
+          ),
+          ButtonSegment(
+            value: SearchMatchMode.flexible,
+            label: Text(l10n.searchMatchFlexible),
+          ),
         ],
         selected: {selectedModeForUi()},
         onSelectionChanged: (v) => selectUserMode(v.first),
@@ -211,19 +228,19 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
           setState(() => _operator = op);
           _performSearch(_controller.text);
         },
-        itemBuilder: (_) => const [
+        itemBuilder: (_) => [
           PopupMenuItem(
             value: SearchOperator.and,
-            child: Text('مطابقة: جميع الكلمات'),
+            child: Text(l10n.searchOperatorMatch(l10n.searchOperatorAllWords)),
           ),
           PopupMenuItem(
             value: SearchOperator.or,
-            child: Text('مطابقة: أي كلمة'),
+            child: Text(l10n.searchOperatorMatch(l10n.searchOperatorAnyWord)),
           ),
         ],
         child: Chip(
           avatar: const Icon(Icons.filter_alt_outlined, size: 18),
-          label: Text('مطابقة: ${operatorLabel(_operator)}'),
+          label: Text(l10n.searchOperatorMatch(operatorLabel(_operator))),
         ),
       );
     }
@@ -267,7 +284,7 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'لا توجد نتائج',
+                context.l10n.noResults,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ],
@@ -348,7 +365,7 @@ class SearchResultItem extends StatelessWidget {
     final plain = Quran.instance.getVerseInPlainText(hit.surah, hit.verse);
     final display =
         Quran.instance.tryGetVerse(hit.surah, hit.verse) ??
-        '(الآية غير متوفرة في هذه الرواية)';
+        context.l10n.verseNotAvailableInRiwaya;
 
     return InkWell(
       onTap: onTap,
@@ -370,7 +387,7 @@ class SearchResultItem extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    '${Quran.instance.getSurahNameArabic(hit.surah)} - '
+                    '${context.localizedSurahName(hit.surah)} - '
                     '${formatNumber(hit.verse, numeralStyle)}',
                     style: TextStyle(
                       fontSize: 16,

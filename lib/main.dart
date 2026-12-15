@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:my_quran/app/font_size_controller.dart';
+import 'package:my_quran/l10n/app_localizations.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/pages/home_page.dart';
 import 'package:my_quran/app/services/data_migration_service.dart';
@@ -109,9 +110,16 @@ class MyApp extends StatelessWidget {
             return MaterialApp(
               title: 'My Quran',
               debugShowCheckedModeBanner: false,
-              locale: Locale(settingsController.language),
-              supportedLocales: const [Locale('ar')],
-              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              locale: settingsController.locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              // AppLocalizations.delegate only (not .localizationsDelegates):
+              // material_ui has its own Material/Cupertino localizations,
+              // and GlobalMaterialLocalizations here resolves to
+              // material_ui's, matching its MaterialApp.
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
               theme: themes.theme,
               darkTheme: themes.darkTheme,
               themeMode: settingsController.themeMode,

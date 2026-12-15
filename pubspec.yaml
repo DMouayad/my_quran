@@ -30,10 +30,12 @@ dev_dependencies:
     flutter_test:
         sdk: flutter
     flutter_launcher_icons: ^0.14.4
+    shared_preferences_platform_interface: ^2.4.2
     very_good_analysis: ^11.1.0
 
 # The following section is specific to Flutter.
 flutter:
+    generate: true
     uses-material-design: true
 
     assets:

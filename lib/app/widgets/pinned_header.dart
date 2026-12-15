@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/utils.dart';
@@ -34,9 +35,7 @@ class PinnedHeader extends StatelessWidget {
         child: ValueListenableBuilder<ReadingPosition>(
           valueListenable: currentPositionNotifier,
           builder: (context, position, _) {
-            final surahName = Quran.instance.getSurahNameArabic(
-              position.surahNumber,
-            );
+            final surahName = context.localizedSurahName(position.surahNumber);
             return Stack(
               alignment: Alignment.center,
               children: [
@@ -64,16 +63,21 @@ class PinnedHeader extends StatelessWidget {
                         final parts = <String>[];
 
                         final style = settingsController.numeralStyle;
+                        final l10n = context.l10n;
 
                         if (!hizbDisplay.isReplaceJuz) {
                           parts.add(
-                            'جزء ${formatNumber(position.juzNumber, style)}',
+                            l10n.juzNamed(
+                              formatNumber(position.juzNumber, style),
+                            ),
                           );
                         }
 
                         if (!hizbDisplay.isHidden) {
                           parts.add(
-                            'حزب ${formatNumber(position.hizbNumber, style)}',
+                            l10n.hizbNamed(
+                              formatNumber(position.hizbNumber, style),
+                            ),
                           );
                           if (hizbDisplay.withQuarter) {
                             parts.add(
@@ -153,7 +157,7 @@ class PinnedHeader extends StatelessWidget {
           final colorScheme = Theme.of(context).colorScheme;
 
           return SimpleDialog(
-            title: const Text('أدخل رقم الحزب'),
+            title: Text(context.l10n.enterHizbNumber),
             contentPadding: const EdgeInsets.all(24),
             children: [
               TextField(
@@ -175,7 +179,7 @@ class PinnedHeader extends StatelessWidget {
 
               // Quarter selector
               Text(
-                'الربع',
+                context.l10n.quarter,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
@@ -185,10 +189,10 @@ class PinnedHeader extends StatelessWidget {
               const SizedBox(height: 8),
               SegmentedButton<int>(
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 1, label: Text('الأول')),
-                  ButtonSegment(value: 2, label: Text('الثاني')),
-                  ButtonSegment(value: 3, label: Text('الثالث')),
+                segments: [
+                  ButtonSegment(value: 1, label: Text(context.l10n.first)),
+                  ButtonSegment(value: 2, label: Text(context.l10n.second)),
+                  ButtonSegment(value: 3, label: Text(context.l10n.third)),
                 ],
                 style: ButtonStyle(
                   textStyle: const WidgetStatePropertyAll(
@@ -219,7 +223,7 @@ class PinnedHeader extends StatelessWidget {
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => validateAndGo(hizb, selectedQuarter),
-                child: const Text('انتقال'),
+                child: Text(context.l10n.go),
               ),
             ],
           );
@@ -253,7 +257,7 @@ class PinnedHeader extends StatelessWidget {
     showAdaptiveDialog(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('أدخل رقم الجزء'),
+        title: Text(context.l10n.enterJuzNumber),
         contentPadding: const EdgeInsets.all(24),
         children: [
           TextField(
@@ -276,7 +280,7 @@ class PinnedHeader extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () => validateAndGo(juz),
-            child: const Text('انتقال'),
+            child: Text(context.l10n.go),
           ),
         ],
       ),
@@ -298,7 +302,7 @@ class PinnedHeader extends StatelessWidget {
     showAdaptiveDialog(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('أدخل رقم الصفحة'),
+        title: Text(context.l10n.enterPageNumber),
         contentPadding: const EdgeInsets.all(24),
         children: [
           TextFormField(
@@ -309,12 +313,12 @@ class PinnedHeader extends StatelessWidget {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: (value) {
               if (value?.isEmpty ?? true) {
-                return 'الرجاء إدخال رقم صفحة';
+                return context.l10n.pageNumberEmptyError;
               }
 
               final page = parseLocalizedInt(value);
               if (page is! int || page < 1 || page > Quran.totalPagesCount) {
-                return 'الرجاء إدخال رقم صفحة صحيح';
+                return context.l10n.pageNumberInvalidError;
               }
               return null;
             },
@@ -322,7 +326,7 @@ class PinnedHeader extends StatelessWidget {
             onFieldSubmitted: (value) => validateAndGo(),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: validateAndGo, child: const Text('انتقال')),
+          FilledButton(onPressed: validateAndGo, child: Text(context.l10n.go)),
         ],
       ),
     );
@@ -389,7 +393,7 @@ class _SearchSurahDialogState extends State<_SearchSurahDialog> {
                         )
                         .toList();
               if (items.isEmpty) {
-                return const Center(child: Text('لا توجد نتائج...'));
+                return Center(child: Text(context.l10n.noResultsEllipsis));
               }
               return ListView.builder(
                 itemCount: items.length,

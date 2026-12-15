@@ -566,6 +566,7 @@ String _generateDialogCode(
 // Version: $currentVersion
 
 import 'package:flutter/material.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ignore_for_file: lines_longer_than_80_chars ()
@@ -595,9 +596,7 @@ class WhatsNewDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Dialog(
+    return Dialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -628,7 +627,7 @@ class WhatsNewDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'ما الجديد؟',
+                      context.l10n.whatsNew,
                       style: Theme.of(context)
                           .textTheme
                           .headlineSmall
@@ -654,14 +653,13 @@ $versionWidgets
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('فهمت، شكراً'),
+                    child: Text(context.l10n.gotItThanks),
                   ),
                 ),
               ),
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -714,7 +712,7 @@ class _VersionSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'الحالي',
+                  context.l10n.currentVersion,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
@@ -745,6 +743,26 @@ class _CategorySection extends StatelessWidget {
   final Color color;
   final List<String> items;
 
+  /// Category titles in the (Arabic) data above are mapped to their
+  /// localized equivalents; the entries themselves are historical
+  /// release notes and stay in their original language.
+  String _localizedTitle(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (title) {
+      'الإصلاحات' => l10n.whatsNewFixes,
+      'ميزات جديدة' => l10n.whatsNewNewFeatures,
+      'أخرى' => l10n.whatsNewOther,
+      'التحسينات' => l10n.whatsNewImprovements,
+      'العلامات' => l10n.whatsNewBookmarks,
+      'الأداء' => l10n.whatsNewPerformance,
+      'واجهة المستخدم' => l10n.whatsNewUserInterface,
+      'الملاحظات' => l10n.whatsNewNotes,
+      'البحث' => l10n.whatsNewSearch,
+      'النص والخطوط' => l10n.whatsNewTextAndFonts,
+      _ => title,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -767,7 +785,7 @@ class _CategorySection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                title,
+                _localizedTitle(context),
                 style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -785,6 +803,8 @@ class _CategorySection extends StatelessWidget {
                   Expanded(
                     child: Text(
                       t,
+                      // Entries are Arabic regardless of UI locale.
+                      textDirection: TextDirection.rtl,
                       style: textTheme.bodyMedium,
                     ),
                   ),

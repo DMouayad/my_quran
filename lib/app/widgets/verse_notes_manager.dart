@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/edit_note_dialog.dart';
-import 'package:my_quran/quran/quran.dart';
 
 class VerseNotesManager extends StatefulWidget {
   const new({
@@ -81,7 +81,8 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
 
   @override
   Widget build(BuildContext context) {
-    final surahName = Quran.instance.getSurahNameArabic(widget.surah);
+    final l10n = context.l10n;
+    final surahName = context.localizedSurahName(widget.surah);
 
     return SafeArea(
       child: Padding(
@@ -98,8 +99,10 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
               children: [
                 Expanded(
                   child: Text(
-                    'ملاحظات • سورة $surahName •'
-                    ' الآية ${formatNumber(widget.verse, widget.numeralStyle)}',
+                    l10n.notesForVerse(
+                      surahName,
+                      formatNumber(widget.verse, widget.numeralStyle),
+                    ),
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
@@ -118,7 +121,7 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Text(
-                    'لا توجد ملاحظات بعد',
+                    l10n.noNotesYet,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 )
@@ -134,7 +137,9 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(n.text),
                         subtitle: Text(
-                          'آخر تعديل: ${n.updatedAt.year}/${n.updatedAt.month}/${n.updatedAt.day}',
+                          l10n.lastEdited(
+                            '${n.updatedAt.year}/${n.updatedAt.month}/${n.updatedAt.day}',
+                          ),
                           style: Theme.of(context).textTheme.labelSmall,
                         ),
                         trailing: IconButton(
@@ -152,7 +157,7 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
                 child: FilledButton.icon(
                   onPressed: _addNote,
                   icon: const Icon(Icons.add),
-                  label: const Text('إضافة ملاحظة'),
+                  label: Text(l10n.addNote),
                 ),
               ),
             ],

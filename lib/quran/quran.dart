@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:convert' show json;
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -268,6 +269,15 @@ class Quran {
       throw RangeError.range(surahNumber, 1, totalSurahCount, 'surahNumber');
     }
     return surah[surahNumber - 1]['name']! as String;
+  }
+
+  ///Takes [surahNumber] and [locale] and returns the Surah name in the
+  ///language of [locale]: the English (transliterated) name for English
+  ///locales, the Arabic name otherwise.
+  String getSurahNameLocalized(int surahNumber, Locale locale) {
+    return locale.languageCode == 'en'
+        ? getSurahName(surahNumber)
+        : getSurahNameArabic(surahNumber);
   }
 
   ///Takes [surahNumber] returns the Surah name in Arabic

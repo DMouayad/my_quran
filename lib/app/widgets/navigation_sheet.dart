@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/quran/quran.dart';
@@ -194,9 +195,14 @@ class _QuranNavigationBottomSheetState
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return DefaultTextStyle(
-      style: TextStyle(fontFamily: FontFamily.hafs.name),
+      // English surah names have no glyphs in the Hafs font; inherit the
+      // theme font for them instead of falling back per-glyph.
+      style: TextStyle(
+        fontFamily: context.isEnglishLocale ? null : FontFamily.hafs.name,
+      ),
       child: SafeArea(
         child: Container(
           decoration: const BoxDecoration(
@@ -238,7 +244,7 @@ class _QuranNavigationBottomSheetState
                           child: _buildFlatWheel(
                             controller: _pageController,
                             count: Quran.totalPagesCount,
-                            label: 'الصفحة',
+                            label: l10n.page,
                             onChanged: _onPageChanged,
                             itemBuilder: (i) => _buildItem(i + 1),
                           ),
@@ -248,11 +254,11 @@ class _QuranNavigationBottomSheetState
                           child: _buildFlatWheel(
                             controller: _surahController,
                             count: Quran.totalSurahCount,
-                            label: 'السورة',
+                            label: l10n.surah,
                             onChanged: _onSurahChanged,
                             itemBuilder: (i) => Center(
                               child: Text(
-                                Quran.instance.getSurahNameArabic(i + 1),
+                                context.localizedSurahName(i + 1),
                                 style: TextStyle(
                                   fontSize: 20,
                                   color: (i + 1) == _currentSurah
@@ -270,7 +276,7 @@ class _QuranNavigationBottomSheetState
                           child: _buildFlatWheel(
                             controller: _juzController,
                             count: Quran.totalJuzCount,
-                            label: 'الجزء',
+                            label: l10n.juz,
                             onChanged: _onJuzChanged,
                             itemBuilder: (i) => _buildItem(i + 1),
                           ),
@@ -279,7 +285,7 @@ class _QuranNavigationBottomSheetState
                           child: _buildFlatWheel(
                             controller: _verseController,
                             count: Quran.instance.getVerseCount(_currentSurah),
-                            label: 'الآية',
+                            label: l10n.verse,
                             onChanged: _onVerseChanged,
                             itemBuilder: (i) => _buildItem(i + 1),
                           ),
@@ -298,7 +304,7 @@ class _QuranNavigationBottomSheetState
                     Expanded(
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('إلغاء'),
+                        child: Text(l10n.cancel),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -318,7 +324,7 @@ class _QuranNavigationBottomSheetState
                           );
                           Navigator.pop(context);
                         },
-                        child: const Text('انتقال'),
+                        child: Text(l10n.go),
                       ),
                     ),
                   ],

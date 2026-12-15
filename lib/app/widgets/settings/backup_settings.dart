@@ -5,23 +5,25 @@ class BackupSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Column(
       children: [
         SettingsGroup(
-          title: 'النسخ الاحتياطي',
+          title: l10n.sectionBackup,
           children: [
             _ActionRow(
               icon: Icons.upload_file,
-              title: 'تصدير نسخة احتياطية',
-              subtitle: 'مشاركة الملف — سيتم تنزيله تلقائياً إذا كانت المشاركة غير مدعومة',
+              title: l10n.exportBackup,
+              subtitle: l10n.exportBackupSubtitle,
               onTap: () async {
                 await BackupService().exportAndShare();
               },
             ),
             _ActionRow(
               icon: Icons.download,
-              title: 'استيراد نسخة احتياطية',
-              subtitle: 'دمج مع البيانات الحالية أو استبدالها',
+              title: l10n.importBackup,
+              subtitle: l10n.importBackupSubtitle,
               onTap: () async {
                 final backup = BackupService();
                 final file = await backup.pickBackupFile();
@@ -33,40 +35,41 @@ class BackupSettings extends StatelessWidget {
                 final mode = await showDialog<ImportMode>(
                   context: context,
                   builder: (ctx) {
-                    return Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: AlertDialog(
-                        title: const Text('استيراد نسخة احتياطية'),
-                        content: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('التاريخ: ${preview.createdAt}'),
-                            const SizedBox(height: 8),
-                            Text('التصنيفات: ${preview.categoryCount}'),
-                            Text('العلامات: ${preview.bookmarkCount}'),
-                            Text('الملاحظات: ${preview.noteCount}'),
-                            const SizedBox(height: 12),
-                            const Text('اختر طريقة الاستيراد:'),
-                          ],
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: const Text('إلغاء'),
+                    final l10n = ctx.l10n;
+                    return AlertDialog(
+                      title: Text(l10n.importBackup),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.backupDate('${preview.createdAt}')),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.backupCategoriesCount(preview.categoryCount),
                           ),
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.pop(ctx, ImportMode.merge),
-                            child: const Text('دمج'),
+                          Text(
+                            l10n.backupBookmarksCount(preview.bookmarkCount),
                           ),
-                          FilledButton(
-                            onPressed: () =>
-                                Navigator.pop(ctx, ImportMode.replace),
-                            child: const Text('استبدال'),
-                          ),
+                          Text(l10n.backupNotesCount(preview.noteCount)),
+                          const SizedBox(height: 12),
+                          Text(l10n.chooseImportMethod),
                         ],
                       ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text(l10n.cancel),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, ImportMode.merge),
+                          child: Text(l10n.merge),
+                        ),
+                        FilledButton(
+                          onPressed: () =>
+                              Navigator.pop(ctx, ImportMode.replace),
+                          child: Text(l10n.replace),
+                        ),
+                      ],
                     );
                   },
                 );
@@ -87,14 +90,16 @@ class BackupSettings extends StatelessWidget {
                   if (context.mounted) {
                     Navigator.pop(context); // close progress
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('✅ تم الاستيراد بنجاح')),
+                      SnackBar(content: Text(context.l10n.backupImportSuccess)),
                     );
                   }
                 } catch (e) {
                   if (context.mounted) {
                     Navigator.pop(context); // close progress
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('❌ فشل الاستيراد: $e')),
+                      SnackBar(
+                        content: Text(context.l10n.backupImportFailed('$e')),
+                      ),
                     );
                   }
                 }

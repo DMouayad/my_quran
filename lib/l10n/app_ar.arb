@@ -1,0 +1,340 @@
+{
+  "@@locale": "ar",
+
+  "cancel": "إلغاء",
+  "delete": "حذف",
+  "save": "حفظ",
+  "add": "إضافة",
+  "view": "عرض",
+  "notes": "الملاحظات",
+  "go": "انتقال",
+  "start": "بدء",
+  "stop": "إيقاف",
+  "resume": "استئناف",
+
+  "reachedEndOfQuran": "وصلت إلى نهاية المصحف",
+  "autoScroll": "التمرير التلقائي",
+  "autoScrollVerticalOnlyMessage": "يعمل التمرير التلقائي في وضع القراءة العمودي فقط. هل تريد التبديل الآن؟",
+  "switchToVertical": "التبديل إلى العمودي",
+  "autoScrollStopped": "تم إيقاف التمرير التلقائي",
+  "autoScrollRequiresVerticalTooltip": "التمرير التلقائي (يتطلب الوضع العمودي)",
+  "autoScrollStopTooltip": "إيقاف — اضغط مطولاً لتغيير السرعة",
+  "autoScrollStartTooltip": "بدء التمرير التلقائي — اضغط مطولاً لتغيير السرعة",
+  "appearance": "المظهر",
+  "verseNotAvailableInRiwaya": "(الآية غير متوفرة في هذه الرواية)",
+  "surahOrderLabel": "ترتيبها",
+  "surahVersesLabel": "آياتها",
+  "surahNamed": "سورة {surahName}",
+  "@surahNamed": {
+    "placeholders": {
+      "surahName": {"type": "String"}
+    }
+  },
+  "verseNamed": "الآية {verse}",
+  "@verseNamed": {
+    "placeholders": {
+      "verse": {"type": "String"}
+    }
+  },
+
+  "bookmarks": "العلامات المرجعية",
+  "manageCategories": "إدارة التصنيفات",
+  "allCategoriesCount": "الكل ({count})",
+  "@allCategoriesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noBookmarksInCategory": "لا توجد علامات في هذا التصنيف",
+  "noBookmarksYet": "لا توجد علامات مرجعية بعد",
+  "tryAnotherCategoryOrViewAll": "جرّب اختيار تصنيف آخر أو عرض الكل",
+  "longPressVerseToAddBookmark": "اضغط مطولاً على أي آية لإضافة علامة",
+  "verseAndPage": "الآية {verse}  •  الصفحة {page}",
+  "@verseAndPage": {
+    "placeholders": {
+      "verse": {"type": "String"},
+      "page": {"type": "String"}
+    }
+  },
+  "noNotes": "لا توجد ملاحظات",
+  "notesCount": "ملاحظات: {count}",
+  "@notesCount": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "changeCategory": "تغيير التصنيف",
+  "verseNotInRiwayaShowingVerse": "الآية {verse} غير موجودة في هذه الرواية — تم عرض الآية {targetVerse}",
+  "@verseNotInRiwayaShowingVerse": {
+    "placeholders": {
+      "verse": {"type": "String"},
+      "targetVerse": {"type": "String"}
+    }
+  },
+  "changeBookmark": "تغيير العلامة",
+  "categoryChanged": "تم تغيير التصنيف ✓",
+  "bookmarkRemoved": "تمت إزالة العلامة",
+  "deleteBookmark": "حذف العلامة",
+  "deleteBookmarkConfirm": "هل تريد حذف العلامة من سورة {surahName}، الآية {verse}؟",
+  "@deleteBookmarkConfirm": {
+    "placeholders": {
+      "surahName": {"type": "String"},
+      "verse": {"type": "String"}
+    }
+  },
+  "bookmarkNow": "الآن",
+  "bookmarkMinutesAgo": "منذ {count} دقيقة",
+  "@bookmarkMinutesAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "bookmarkHoursAgo": "منذ {count} ساعة",
+  "@bookmarkHoursAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "bookmarkDaysAgo": "منذ {count} يوم",
+  "@bookmarkDaysAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "bookmarkWeeksAgo": "منذ {count} أسبوع",
+  "@bookmarkWeeksAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "noCategories": "لا توجد تصنيفات",
+  "defaultCategory": "التصنيف الافتراضي",
+  "addNewCategory": "إضافة تصنيف جديد",
+  "newCategory": "تصنيف جديد",
+  "editCategory": "تعديل التصنيف",
+  "create": "إنشاء",
+  "deleteCategory": "حذف التصنيف",
+  "deleteCategoryConfirm": "هل تريد حذف تصنيف \"{title}\"؟\nسيتم نقل العلامات المرتبطة به إلى التصنيف الافتراضي.",
+  "@deleteCategoryConfirm": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "categoryName": "اسم التصنيف",
+  "color": "اللون",
+
+  "sort": "الترتيب",
+  "notesSortUpdatedDesc": "آخر تعديل (الأحدث)",
+  "notesSortUpdatedAsc": "آخر تعديل (الأقدم)",
+  "notesSortCreatedDesc": "تاريخ الإنشاء (الأحدث)",
+  "notesSortCreatedAsc": "تاريخ الإنشاء (الأقدم)",
+  "searchInNotesHint": "ابحث داخل الملاحظات...",
+  "filterBySurah": "تصفية بالسورة",
+  "allSurahs": "كل السور",
+  "clearFilter": "إلغاء التصفية",
+  "noteSurahVerseLine": "سورة {surahName} • الآية {verse}",
+  "@noteSurahVerseLine": {
+    "placeholders": {
+      "surahName": {"type": "String"},
+      "verse": {"type": "String"}
+    }
+  },
+
+  "juzNamed": "جزء {juz}",
+  "@juzNamed": {
+    "placeholders": {
+      "juz": {"type": "String"}
+    }
+  },
+  "hizbNamed": "حزب {hizb}",
+  "@hizbNamed": {
+    "placeholders": {
+      "hizb": {"type": "String"}
+    }
+  },
+  "enterHizbNumber": "أدخل رقم الحزب",
+  "quarter": "الربع",
+  "first": "الأول",
+  "second": "الثاني",
+  "third": "الثالث",
+  "enterJuzNumber": "أدخل رقم الجزء",
+  "enterPageNumber": "أدخل رقم الصفحة",
+  "pageNumberEmptyError": "الرجاء إدخال رقم صفحة",
+  "pageNumberInvalidError": "الرجاء إدخال رقم صفحة صحيح",
+  "noResultsEllipsis": "لا توجد نتائج...",
+
+  "page": "الصفحة",
+  "surah": "السورة",
+  "juz": "الجزء",
+  "verse": "الآية",
+
+  "searchForVerseHint": "ابحث عن آية...",
+  "searchOperatorAllWords": "جميع الكلمات",
+  "searchOperatorAnyWord": "أي كلمة",
+  "searchOperatorMatch": "مطابقة: {operator}",
+  "@searchOperatorMatch": {
+    "placeholders": {
+      "operator": {"type": "String"}
+    }
+  },
+  "searchShowingOf": "عرض {shown} من {total}",
+  "@searchShowingOf": {
+    "placeholders": {
+      "shown": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "searchResultsCount": "عدد النتائج: {total}",
+  "@searchResultsCount": {
+    "placeholders": {
+      "total": {"type": "int"}
+    }
+  },
+  "searchMatchExact": "مطابق",
+  "searchMatchPrefix": "بداية",
+  "searchMatchContains": "داخل",
+  "searchMatchFlexible": "مرن",
+  "noResults": "لا توجد نتائج",
+
+  "copied": "تم النسخ",
+  "copyVerse": "نسخ الآية",
+  "addBookmark": "إضافة علامة",
+  "removeBookmark": "إزالة العلامة",
+
+  "notesForVerse": "ملاحظات • سورة {surahName} • الآية {verse}",
+  "@notesForVerse": {
+    "placeholders": {
+      "surahName": {"type": "String"},
+      "verse": {"type": "String"}
+    }
+  },
+  "noNotesYet": "لا توجد ملاحظات بعد",
+  "lastEdited": "آخر تعديل: {date}",
+  "@lastEdited": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "addNote": "إضافة ملاحظة",
+
+  "note": "ملاحظة",
+  "writeYourNoteHint": "اكتب ملاحظتك هنا...",
+
+  "pagesPerMinute": "{ppm} ص/د",
+  "@pagesPerMinute": {
+    "placeholders": {
+      "ppm": {"type": "int"}
+    }
+  },
+
+  "language": "اللغة",
+  "chooseLanguage": "اختيار اللغة",
+  "riwaya": "الرواية",
+  "chooseRiwaya": "اختيار الرواية",
+  "hafsAnAsim": "حفص عن عاصم",
+  "warshAnNafi": "ورش عن نافع",
+  "readingMethod": "طريقة القراءة",
+  "bookMode": "وضع الكتاب",
+  "bookModeSubtitle": "تقليب الصفحات بالسحب يميناً ويساراً",
+  "keepScreenOn": "إبقاء الشاشة مضاءة",
+  "keepScreenOnSubtitle": "منع انطفاء الشاشة أثناء القراءة",
+  "pinnedBar": "الشريط المُثبت",
+  "showHizbNumber": "عرض رقم الحزب",
+  "showHizbNumberSubtitle": "يظهر رقم الحزب بدلاً من رقم الجزء في الشريط المُثبت",
+  "hideQuarterNumber": "إخفاء رقم الربع",
+  "hideQuarterNumberSubtitle": "إظهار رقم الحزب فقط دون تقسيمه إلى أرباع",
+  "numerals": "الأرقام",
+  "numeralType": "نوع الأرقام",
+  "autoScrollRequiresVerticalMode": "يتطلب الوضع العمودي",
+  "autoScrollRunningTapToStop": "قيد التشغيل — اضغط لإيقاف",
+  "autoScrollStoppedTapToStart": "متوقف — اضغط للبدء",
+  "speed": "السرعة",
+
+  "theme": "السمة",
+  "blackBackgroundDarkMode": "خلفية سوداء للوضع الداكن",
+  "blackBackgroundDarkModeSubtitle": "خلفية سوداء تماماً لشاشات AMOLED",
+  "font": "الخط",
+  "fontSize": "حجم الخط",
+  "lineHeight": "ارتفاع الأسطر",
+  "automatic": "تلقائي",
+  "fontWeight": "سماكة الخط",
+  "normal": "عادي",
+  "bold": "عريض",
+  "fontType": "نوع الخط",
+  "uthmanicScript": "الرسم العثماني",
+  "madinaFont": "خط المدينة",
+  "display": "العرض",
+  "textAlignment": "محاذاة النص",
+  "alignJustify": "متساوي",
+  "alignCenter": "وسط",
+  "alignStart": "يمين",
+  "themeMyQuran": "قرآني",
+  "themeSepia": "سيبيا",
+  "themeYourDeviceColors": "ألوان جهازك",
+  "themeMyQuranDescription": "المظهر الافتراضي الخاص بتطبيق \"قرآني\"",
+  "themeSepiaDescription": "ألوان مشابهة للورق، مريحة للعين",
+  "themeYourDeviceColorsDescription": "يستخدم ألوان جهازك الشخصية مع التبديل التلقائي",
+  "sectionGeneral": "عام",
+  "sectionBackup": "النسخ الاحتياطي",
+  "riwayaLoadFailed": "تعذر تحميل الرواية",
+  "defaultTooltip": "الافتراضي",
+
+  "exportBackup": "تصدير نسخة احتياطية",
+  "exportBackupSubtitle": "مشاركة الملف — سيتم تنزيله تلقائياً إذا كانت المشاركة غير مدعومة",
+  "importBackup": "استيراد نسخة احتياطية",
+  "importBackupSubtitle": "دمج مع البيانات الحالية أو استبدالها",
+  "backupDate": "التاريخ: {date}",
+  "@backupDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "backupCategoriesCount": "التصنيفات: {count}",
+  "@backupCategoriesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "backupBookmarksCount": "العلامات: {count}",
+  "@backupBookmarksCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "backupNotesCount": "الملاحظات: {count}",
+  "@backupNotesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "chooseImportMethod": "اختر طريقة الاستيراد:",
+  "merge": "دمج",
+  "replace": "استبدال",
+  "backupImportSuccess": "✅ تم الاستيراد بنجاح",
+  "backupImportFailed": "❌ فشل الاستيراد: {error}",
+  "@backupImportFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+
+  "whatsNew": "ما الجديد؟",
+  "currentVersion": "الحالي",
+  "gotItThanks": "فهمت، شكراً",
+  "whatsNewFixes": "الإصلاحات",
+  "whatsNewNewFeatures": "ميزات جديدة",
+  "whatsNewOther": "أخرى",
+  "whatsNewImprovements": "التحسينات",
+  "whatsNewBookmarks": "العلامات",
+  "whatsNewPerformance": "الأداء",
+  "whatsNewUserInterface": "واجهة المستخدم",
+  "whatsNewNotes": "الملاحظات",
+  "whatsNewSearch": "البحث",
+  "whatsNewTextAndFonts": "النص والخطوط",
+
+  "builtinCategoryDefault": "عام",
+  "builtinCategoryMemorization": "حفظ",
+  "builtinCategoryReview": "مراجعة",
+  "builtinCategoryTafsir": "تفسير"
+}

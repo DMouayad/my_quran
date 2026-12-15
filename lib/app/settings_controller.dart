@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show FontWeight;
+import 'dart:ui' show FontWeight, Locale;
 
 import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
 import 'package:material_ui/material_ui.dart' show ThemeMode;
@@ -57,6 +57,11 @@ class SettingsController extends ChangeNotifier {
 
   bool get isHorizontalScrolling => _isHorizontalScrolling;
   String get language => _language;
+
+  /// Current app locale, derived from [language] (`ar`/`en`).
+  Locale get locale => Locale(_language);
+
+  bool get isEnglish => _language == 'en';
   FontFamily get fontFamily => _fontFamily;
   FontWeight get fontWeight => _fontWeight;
   TextAlignOption get textAlign => _textAlign;
@@ -98,6 +103,8 @@ class SettingsController extends ChangeNotifier {
   }
 
   set language(String value) {
+    if (!SettingsService.supportedLanguages.contains(value)) return;
+    if (_language == value) return;
     _language = value;
     notifyListeners();
     settingsService.setLanguage(value);
@@ -213,6 +220,7 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> init() async {
+    _language = await settingsService.loadLanguage();
     _appTheme = await settingsService.loadAppTheme();
     _fontFamily = await settingsService.loadFontFamily();
     _fontWeight = await settingsService.loadFontWeight();

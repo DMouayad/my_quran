@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_quran/app/localization.dart';
 
 enum NoteDialogAction { save, delete }
 
@@ -18,69 +19,67 @@ Future<NoteDialogResult?> showEditNoteDialog(
 }) async {
   final controller = TextEditingController(text: initialText);
 
-  return showDialog<NoteDialogResult>(
+  return await showDialog<NoteDialogResult>(
     context: context,
     builder: (ctx) {
       final colorScheme = Theme.of(ctx).colorScheme;
+      final l10n = ctx.l10n;
 
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('ملاحظة'),
-              if (canDelete)
-                TextButton(
-                  onPressed: () => Navigator.pop(
-                    ctx,
-                    const NoteDialogResult(NoteDialogAction.delete),
-                  ),
-                  child: Text(
-                    'حذف',
-                    style: TextStyle(color: colorScheme.error),
-                  ),
-                ),
-            ],
-          ),
-          content: TextField(
-            controller: controller,
-            maxLines: 4,
-            autofocus: true,
-            decoration: const InputDecoration(
-              hintText: 'اكتب ملاحظتك هنا...',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final text = controller.text.trim();
-                if (text.isEmpty) {
-                  // treat empty as cancel for new note, or delete for existing
-                  if (canDelete) {
-                    Navigator.pop(
-                      ctx,
-                      const NoteDialogResult(NoteDialogAction.delete),
-                    );
-                  } else {
-                    Navigator.pop(ctx);
-                  }
-                  return;
-                }
-                Navigator.pop(
+      return AlertDialog(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(l10n.note),
+            if (canDelete)
+              TextButton(
+                onPressed: () => Navigator.pop(
                   ctx,
-                  NoteDialogResult(NoteDialogAction.save, text: text),
-                );
-              },
-              child: const Text('حفظ'),
-            ),
+                  const NoteDialogResult(NoteDialogAction.delete),
+                ),
+                child: Text(
+                  l10n.delete,
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ),
           ],
         ),
+        content: TextField(
+          controller: controller,
+          maxLines: 4,
+          autofocus: true,
+          decoration: InputDecoration(
+            hintText: l10n.writeYourNoteHint,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isEmpty) {
+                // treat empty as cancel for new note, or delete for existing
+                if (canDelete) {
+                  Navigator.pop(
+                    ctx,
+                    const NoteDialogResult(NoteDialogAction.delete),
+                  );
+                } else {
+                  Navigator.pop(ctx);
+                }
+                return;
+              }
+              Navigator.pop(
+                ctx,
+                NoteDialogResult(NoteDialogAction.save, text: text),
+              );
+            },
+            child: Text(l10n.save),
+          ),
+        ],
       );
     },
   );

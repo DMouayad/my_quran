@@ -102,7 +102,7 @@ class FontSizeController extends ChangeNotifier {
 
   // ── Reset ──
 
-  Future<void> resetFontSize() async => setFontSize(_defaultFontSize);
+  Future<void> resetFontSize() => setFontSize(_defaultFontSize);
 
   // ── Kept for backward compat ──
   bool get isAtMin => isAtMinFont;

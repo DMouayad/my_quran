@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/utils.dart';
 
@@ -29,95 +30,93 @@ class BookmarkCategoryPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              dragHandle(colorScheme),
-              Row(
-                children: [
-                  const Icon(Icons.bookmark, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    isBookmarked ? 'تعديل العلامة' : 'إضافة علامة',
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const Spacer(),
-                  closeButton(context),
-                ],
-              ),
-              const SizedBox(height: 12),
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            dragHandle(colorScheme),
+            Row(
+              children: [
+                const Icon(Icons.bookmark, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  isBookmarked ? l10n.changeBookmark : l10n.addBookmark,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const Spacer(),
+                closeButton(context),
+              ],
+            ),
+            const SizedBox(height: 12),
 
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: categories.length + (isBookmarked ? 1 : 0),
-                  separatorBuilder: (_, _) => Divider(
-                    height: 1,
-                    color: colorScheme.outlineVariant.applyOpacity(0.4),
-                  ),
-                  itemBuilder: (context, index) {
-                    // Remove action (at bottom)
-                    if (isBookmarked && index == categories.length) {
-                      return ListTile(
-                        leading: Icon(
-                          Icons.bookmark_remove_outlined,
-                          color: colorScheme.error,
-                        ),
-                        title: Text(
-                          'إزالة العلامة',
-                          style: TextStyle(color: colorScheme.error),
-                        ),
-                        onTap: () => Navigator.pop(
-                          context,
-                          const BookmarkPickerResult.remove(),
-                        ),
-                      );
-                    }
-
-                    final cat = categories[index];
-                    final isSelected =
-                        isBookmarked && cat.id == currentCategoryId;
-
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: categories.length + (isBookmarked ? 1 : 0),
+                separatorBuilder: (_, _) => Divider(
+                  height: 1,
+                  color: colorScheme.outlineVariant.applyOpacity(0.4),
+                ),
+                itemBuilder: (context, index) {
+                  // Remove action (at bottom)
+                  if (isBookmarked && index == categories.length) {
                     return ListTile(
-                      leading: CircleAvatar(
-                        radius: 12,
-                        backgroundColor: cat.color,
-                        child: isSelected
-                            ? const Icon(
-                                Icons.check,
-                                size: 14,
-                                color: Colors.white,
-                              )
-                            : null,
+                      leading: Icon(
+                        Icons.bookmark_remove_outlined,
+                        color: colorScheme.error,
                       ),
                       title: Text(
-                        cat.title,
-                        style: TextStyle(
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
+                        context.l10n.removeBookmark,
+                        style: TextStyle(color: colorScheme.error),
                       ),
-                      trailing: isSelected
-                          ? Icon(Icons.check, color: colorScheme.primary)
-                          : null,
                       onTap: () => Navigator.pop(
                         context,
-                        BookmarkPickerResult.select(cat),
+                        const BookmarkPickerResult.remove(),
                       ),
                     );
-                  },
-                ),
+                  }
+
+                  final cat = categories[index];
+                  final isSelected =
+                      isBookmarked && cat.id == currentCategoryId;
+
+                  return ListTile(
+                    leading: CircleAvatar(
+                      radius: 12,
+                      backgroundColor: cat.color,
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check,
+                              size: 14,
+                              color: Colors.white,
+                            )
+                          : null,
+                    ),
+                    title: Text(
+                      context.localizedCategoryTitle(cat),
+                      style: TextStyle(
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                    trailing: isSelected
+                        ? Icon(Icons.check, color: colorScheme.primary)
+                        : null,
+                    onTap: () => Navigator.pop(
+                      context,
+                      BookmarkPickerResult.select(cat),
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
