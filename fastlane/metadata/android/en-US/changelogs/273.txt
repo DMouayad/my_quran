@@ -1,0 +1,2 @@
+Added a full English interface (switch anytime in Settings > General)
+Added an option to use Western numerals (0-9) instead of Eastern Arabic numerals

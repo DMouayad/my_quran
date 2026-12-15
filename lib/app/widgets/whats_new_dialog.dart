@@ -1,6 +1,6 @@
 // GENERATED — DO NOT EDIT BY HAND
 // Run: dart run scripts/update_whats_new.dart
-// Version: 1.8.2
+// Version: 1.9.0
 
 import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/localization.dart';
@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class WhatsNewDialog extends StatelessWidget {
   const new({super.key});
 
-  static const String _currentVersion = '1.8.2';
+  static const String _currentVersion = '1.9.0';
   static const String _seenKey = 'whats_new_seen_version';
 
   static Future<void> showIfNeeded(BuildContext context) async {
@@ -76,8 +76,23 @@ class WhatsNewDialog extends StatelessWidget {
                 child: Column(
                   children: [
                     _VersionSection(
-                      version: '1.8.2',
+                      version: '1.9.0',
                       isCurrent: true,
+                      categories: [
+                        _CategorySection(
+                          title: 'ميزات جديدة',
+                          icon: Icons.new_releases,
+                          color: Colors.green,
+                          items: [
+                            'إضافة واجهة إنجليزية كاملة للتطبيق (يمكن التبديل من الإعدادات العامة)',
+                            'إضافة خيار استخدام الأرقام الغربية (0-9) بدل الأرقام العربية المشرقية',
+                          ],
+                        ),
+                      ],
+                    ),
+                    _VersionSection(
+                      version: '1.8.2',
+                      isCurrent: false,
                       categories: [
                         _CategorySection(
                           title: 'الإصلاحات',

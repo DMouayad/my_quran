@@ -1,3 +1,8 @@
+### 1.9.0
+
+- FEAT: Full English interface — switch between Arabic and English in Settings > General; surah names follow the UI language
+- FEAT: Option to use Western numerals (0-9) instead of Eastern Arabic numerals
+
 ### 1.8.2
 
 - FIX: Missing verses in Warsh recitation (4:44, 20:86, 24:36-42)
