@@ -1,6 +1,6 @@
 import 'dart:async' show Timer;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:my_quran/app/widgets/bookmark_category_picker.dart';
 
@@ -15,7 +15,7 @@ import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/utils.dart';
 
 class VerseMenuDialog extends StatefulWidget {
-  const VerseMenuDialog({
+  const new({
     required this.fontFamily,
     required this.surah,
     required this.verse,
@@ -466,7 +466,7 @@ typedef _ActionButton = ({
 });
 
 class _ActionButtons extends StatefulWidget {
-  const _ActionButtons({
+  const new({
     required this.isLandscape,
     required this.isBookmarked,
     required this.hasNotes,
@@ -641,7 +641,7 @@ class _ActionButtonsState extends State<_ActionButtons> {
 }
 
 class _PopupSwitcher extends StatelessWidget {
-  const _PopupSwitcher({required this.child, required this.childKey});
+  const new({required this.child, required this.childKey});
 
   final Widget child;
   final Object childKey;

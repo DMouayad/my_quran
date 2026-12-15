@@ -15,7 +15,7 @@ import 'package:my_quran/app/services/notes_service.dart';
 enum ImportMode { merge, replace }
 
 class BackupPreview {
-  const BackupPreview({
+  const new({
     required this.createdAt,
     required this.schemaVersion,
     required this.bookmarkCount,

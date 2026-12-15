@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 class Surah {
-  const Surah({
+  const new({
     required this.arabicName,
     required this.id,
     required this.name,
@@ -19,7 +19,7 @@ class Surah {
 typedef Verse = ({int number, String text});
 
 class SurahInPage {
-  const SurahInPage({required this.surahNumber, required this.verses});
+  const new({required this.surahNumber, required this.verses});
 
   final int surahNumber;
   Verse? get firstVerse => verses.firstOrNull;
@@ -34,13 +34,13 @@ class SurahInPage {
 }
 
 class QuranPage {
-  const QuranPage({required this.pageNumber, required this.surahs});
+  const new({required this.pageNumber, required this.surahs});
   final int pageNumber;
   final List<SurahInPage> surahs;
 }
 
 class PageLocation {
-  PageLocation({
+  new({
     required this.pageNumber,
     required this.surahNumber,
     required this.surahName,
@@ -51,7 +51,7 @@ class PageLocation {
 }
 
 class ReadingPosition {
-  const ReadingPosition({
+  const new({
     required this.hizbNumber,
     required this.hizbQuarter,
     required this.pageNumber,
@@ -59,15 +59,14 @@ class ReadingPosition {
     required this.verseNumber,
     required this.juzNumber,
   });
-  factory ReadingPosition.fromJson(Map<String, dynamic> json) =>
-      ReadingPosition(
-        pageNumber: json['pageNumber'] as int,
-        surahNumber: json['surahNumber'] as int,
-        verseNumber: json['verseNumber'] as int,
-        juzNumber: json['juzNumber'] as int,
-        hizbNumber: json['hizbNumber'] as int? ?? 1,
-        hizbQuarter: json['hizbQuarter'] as int? ?? 1,
-      );
+  factory fromJson(Map<String, dynamic> json) => ReadingPosition(
+    pageNumber: json['pageNumber'] as int,
+    surahNumber: json['surahNumber'] as int,
+    verseNumber: json['verseNumber'] as int,
+    juzNumber: json['juzNumber'] as int,
+    hizbNumber: json['hizbNumber'] as int? ?? 1,
+    hizbQuarter: json['hizbQuarter'] as int? ?? 1,
+  );
   final int pageNumber;
   final int surahNumber;
   final int verseNumber;
@@ -92,13 +91,9 @@ class ReadingPosition {
 
 @immutable
 class BookmarkCategory {
-  const BookmarkCategory({
-    required this.id,
-    required this.title,
-    required this.color,
-  });
+  const new({required this.id, required this.title, required this.color});
 
-  factory BookmarkCategory.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return BookmarkCategory(
       id: json['id'] as String,
       title: json['title'] as String,
@@ -137,7 +132,7 @@ class BookmarkCategory {
 
 @immutable
 class VerseNote {
-  const VerseNote({
+  const new({
     required this.id,
     required this.surah,
     required this.verse,
@@ -146,7 +141,7 @@ class VerseNote {
     required this.updatedAt,
   });
 
-  factory VerseNote.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return VerseNote(
       id: json['id'] as String,
       surah: json['surah'] as int,
@@ -186,7 +181,7 @@ class VerseNote {
 }
 
 class VerseBookmark {
-  VerseBookmark({
+  new({
     required this.id,
     required this.surah,
     required this.verse,
@@ -200,7 +195,7 @@ class VerseBookmark {
     this.categoryId,
   }) : updatedAt = updatedAt ?? createdAt;
 
-  factory VerseBookmark.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final createdAt = DateTime.fromMillisecondsSinceEpoch(
       json['createdAt'] as int,
     );
@@ -335,7 +330,7 @@ enum SearchOperator { and, or }
 enum SettingSection { general, appearance, backup }
 
 class SearchHit {
-  const SearchHit({
+  const new({
     required this.surah,
     required this.verse,
     required this.matchedWordIndexes,
@@ -350,7 +345,7 @@ class SearchHit {
 }
 
 class SearchResponse {
-  const SearchResponse({
+  const new({
     required this.isTruncated,
     required this.totalHits,
     required this.hits,

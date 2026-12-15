@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:my_quran/app/font_size_controller.dart';
 import 'package:my_quran/app/models.dart';
@@ -13,7 +13,7 @@ part 'appearance_settings.dart';
 part 'backup_settings.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({
+  const new({
     required this.fontController,
     required this.settingsController,
     super.key,
@@ -143,7 +143,7 @@ class SettingsScreen extends StatelessWidget {
 // ───────────────────────── design system ─────────────────────────
 
 class _SettingsIcon extends StatelessWidget {
-  const _SettingsIcon(this.icon, {this.color, this.enabled = true});
+  const new(this.icon, {this.color, this.enabled = true});
 
   final IconData icon;
   final Color? color;
@@ -167,7 +167,7 @@ class _SettingsIcon extends StatelessWidget {
 }
 
 class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
+  const new({
     required this.icon,
     required this.title,
     this.subtitle,
@@ -238,7 +238,7 @@ class _SettingsTile extends StatelessWidget {
 }
 
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({required this.children, this.title, super.key});
+  const new({required this.children, this.title, super.key});
 
   final String? title;
   final List<Widget> children;
@@ -329,11 +329,7 @@ ButtonStyle _segmentStyle(ColorScheme colorScheme) {
 }
 
 class SettingsNavigator extends StatelessWidget {
-  const SettingsNavigator({
-    required this.controller,
-    required this.compact,
-    super.key,
-  });
+  const new({required this.controller, required this.compact, super.key});
 
   final SettingsController controller;
   final bool compact;
@@ -392,7 +388,7 @@ class SettingsNavigator extends StatelessWidget {
 // ───────────────────────── toggle row ─────────────────────────
 
 class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
+  const new({
     required this.icon,
     required this.title,
     required this.value,
@@ -429,7 +425,7 @@ class _ToggleRow extends StatelessWidget {
 // ───────────────────────── action row ─────────────────────────
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({
+  const new({
     required this.icon,
     required this.title,
     required this.onTap,
@@ -460,7 +456,7 @@ class _ActionRow extends StatelessWidget {
 // ───────────────────────── stepper row ─────────────────────────
 
 class _StepperRow extends StatelessWidget {
-  const _StepperRow({
+  const new({
     required this.label,
     required this.icon,
     required this.value,
@@ -507,7 +503,7 @@ class _StepperRow extends StatelessWidget {
 }
 
 class _Stepper extends StatelessWidget {
-  const _Stepper({
+  const new({
     required this.value,
     required this.onDecrease,
     required this.onIncrease,
@@ -552,7 +548,7 @@ class _Stepper extends StatelessWidget {
 }
 
 class _StepperButton extends StatelessWidget {
-  const _StepperButton({required this.icon, required this.onPressed});
+  const new({required this.icon, required this.onPressed});
 
   final IconData icon;
   final VoidCallback? onPressed;
@@ -580,11 +576,7 @@ class _StepperButton extends StatelessWidget {
 // ───────────────────────── segmented row ─────────────────────────
 
 class _SegmentedRow extends StatelessWidget {
-  const _SegmentedRow({
-    required this.label,
-    required this.icon,
-    required this.child,
-  });
+  const new({required this.label, required this.icon, required this.child});
 
   final String label;
   final IconData icon;

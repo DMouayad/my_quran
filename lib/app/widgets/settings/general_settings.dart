@@ -1,7 +1,7 @@
 part of 'settings_screen.dart';
 
 class GeneralSettings extends StatelessWidget {
-  const GeneralSettings({required this.settingsController, super.key});
+  const new({required this.settingsController, super.key});
 
   final SettingsController settingsController;
 

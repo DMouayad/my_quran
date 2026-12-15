@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum NoteDialogAction { save, delete }
 
 class NoteDialogResult {
-  const NoteDialogResult(this.action, {this.text});
+  const new(this.action, {this.text});
   final NoteDialogAction action;
   final String? text;
 }

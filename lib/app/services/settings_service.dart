@@ -1,9 +1,7 @@
-// ignore_for_file: avoid_positional_boolean_parameters (ok for one param)
-
 import 'dart:async';
 import 'dart:ui' show FontWeight;
 
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:my_quran/app/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

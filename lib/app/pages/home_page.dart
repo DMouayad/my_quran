@@ -4,7 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:my_quran/app/pages/notes_screen.dart';
@@ -31,7 +31,7 @@ import 'package:my_quran/app/widgets/pinned_header.dart';
 import 'package:my_quran/quran/quran.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({
+  const new({
     required this.settingsController,
     this.initialPosition,
     super.key,
@@ -438,9 +438,8 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
               children: [
                 Text(
                   'المظهر',
-                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(ctx).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 ListenableBuilder(
@@ -864,7 +863,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
 }
 
 class QuranPageWidget extends StatefulWidget {
-  const QuranPageWidget({
+  const new({
     required this.scaleFactor,
     required this.fontSizeController,
     required this.pageNumber,
@@ -1056,7 +1055,7 @@ class _QuranPageWidgetState extends State<QuranPageWidget> {
 // ─────────────────────────────────────────────────────────
 
 class _SurahHeader extends StatelessWidget {
-  const _SurahHeader({
+  const new({
     required this.surah,
     required this.fontSize,
     required this.fontFamily,
@@ -1130,7 +1129,7 @@ class _SurahHeader extends StatelessWidget {
 // ─────────────────────────────────────────────────────────
 
 class _Basmala extends StatelessWidget {
-  const _Basmala({required this.fontSize, required this.fontFamily});
+  const new({required this.fontSize, required this.fontFamily});
 
   final double fontSize;
   final FontFamily fontFamily;
@@ -1165,7 +1164,7 @@ class _Basmala extends StatelessWidget {
 // ─────────────────────────────────────────────────────────
 
 class _SurahTextBlock extends StatefulWidget {
-  const _SurahTextBlock({
+  const new({
     required this.lineHeight,
     required this.surahNumber,
     required this.block,
@@ -1468,7 +1467,7 @@ class _SurahTextBlockState extends State<_SurahTextBlock> {
 }
 
 class _VerseIndicatorInfo {
-  const _VerseIndicatorInfo({
+  const new({
     required this.hasBookmark,
     required this.hasNote,
     this.categoryColor,

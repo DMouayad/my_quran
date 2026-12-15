@@ -1,22 +1,19 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/utils.dart';
 
 enum BookmarkPickerAction { select, remove }
 
 class BookmarkPickerResult {
-  const BookmarkPickerResult.select(this.category)
-    : action = BookmarkPickerAction.select;
-  const BookmarkPickerResult.remove()
-    : action = BookmarkPickerAction.remove,
-      category = null;
+  const new select(this.category) : action = BookmarkPickerAction.select;
+  const new remove() : action = BookmarkPickerAction.remove, category = null;
 
   final BookmarkPickerAction action;
   final BookmarkCategory? category;
 }
 
 class BookmarkCategoryPicker extends StatelessWidget {
-  const BookmarkCategoryPicker({
+  const new({
     required this.categories,
     required this.isBookmarked,
     required this.currentCategoryId,
@@ -48,9 +45,8 @@ class BookmarkCategoryPicker extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     isBookmarked ? 'تعديل العلامة' : 'إضافة علامة',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
                   closeButton(context),

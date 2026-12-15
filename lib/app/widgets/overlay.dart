@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/utils.dart';
 
-typedef OverlayPresenter<T> =
-    Future<T?> Function(BuildContext context, Widget widget);
+typedef OverlayPresenter<T> = Future<T?> Function(
+  BuildContext context,
+  Widget widget,
+);
 
 /// Shows a platform-specific overlay.
 ///
@@ -72,7 +74,7 @@ Future<T?> _defaultDesktopOverlay<T>(
 /// Combines common properties for "show" functions
 /// (e.g., showDialog, showModal) to reduce redundancy.
 abstract class OverlayConfig {
-  const OverlayConfig({
+  const new({
     this.useRootNavigator = false,
     this.useSafeArea = false,
     this.constraints,
@@ -87,7 +89,7 @@ abstract class OverlayConfig {
 
 /// Configuration for the overlay used in the mobile [showModalBottomSheet].
 class MobileOverlayConfig extends OverlayConfig {
-  const MobileOverlayConfig({
+  const new({
     super.useRootNavigator,
     super.useSafeArea,
     super.constraints,
@@ -102,7 +104,7 @@ class MobileOverlayConfig extends OverlayConfig {
 
 /// Configuration for the overlay used in the Desktop and Web [showDialog].
 class DesktopOverlayConfig extends OverlayConfig {
-  const DesktopOverlayConfig({
+  const new({
     super.useRootNavigator = true,
     super.useSafeArea,
     super.constraints,

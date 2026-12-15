@@ -142,7 +142,7 @@ void _writeVersionMap(String root, Map<int, String> map) {
 // ─────────────────────────────────────────────────────────
 
 class _CategoryDef {
-  const _CategoryDef({
+  const new({
     required this.id,
     required this.titleAr,
     required this.icon,
@@ -812,14 +812,14 @@ String _esc(String s) {
 // ─────────────────────────────────────────────────────────
 
 class _ChangelogEntry {
-  const _ChangelogEntry({required this.text, required this.categoryId});
+  const new({required this.text, required this.categoryId});
 
   final String text;
   final String categoryId;
 }
 
 class _VersionChangelog {
-  const _VersionChangelog({
+  const new({
     required this.version,
     required this.buildNumber,
     required this.isCurrent,

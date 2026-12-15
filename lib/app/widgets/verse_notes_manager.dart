@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/utils.dart';
@@ -6,7 +6,7 @@ import 'package:my_quran/app/widgets/edit_note_dialog.dart';
 import 'package:my_quran/quran/quran.dart';
 
 class VerseNotesManager extends StatefulWidget {
-  const VerseNotesManager({
+  const new({
     required this.surah,
     required this.verse,
     required this.onChanged,
@@ -98,9 +98,8 @@ class VerseNotesSheetState extends State<VerseNotesManager> {
                   child: Text(
                     'ملاحظات • سورة $surahName •'
                     ' الآية ${getArabicNumber(widget.verse)}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 closeButton(context),

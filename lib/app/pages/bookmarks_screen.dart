@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/pages/bookmark_categories_page.dart';
 import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/settings_controller.dart';
@@ -14,7 +14,7 @@ import 'package:my_quran/app/services/bookmark_service.dart';
 import 'package:my_quran/app/utils.dart';
 
 class BookmarksScreen extends StatefulWidget {
-  const BookmarksScreen({
+  const new({
     required this.settingsController,
     required this.onNavigateToPage,
     super.key,
@@ -226,9 +226,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 Icon(
                   isFiltered ? Icons.filter_list_off : Icons.bookmark_border,
                   size: 64,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurfaceVariant.applyOpacity(0.4),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant
+                      .applyOpacity(0.4),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -246,9 +245,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                       ? 'جرّب اختيار تصنيف آخر أو عرض الكل'
                       : 'اضغط مطولاً على أي آية لإضافة علامة',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurfaceVariant.applyOpacity(0.7),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant
+                        .applyOpacity(0.7),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -633,9 +631,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 const SizedBox(width: 8),
                 Text(
                   'تغيير العلامة',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 if (!isCompactWidth(context)) const CloseButton(),
@@ -693,9 +690,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     await _reloadAndNotify();
 
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('تم تغيير التصنيف ✓')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('تم تغيير التصنيف ✓')));
     }
   }
 
@@ -705,9 +701,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       await _bookmarkService.removeBookmarkById(bookmark.id);
       await _reloadAndNotify();
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('تمت إزالة العلامة')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('تمت إزالة العلامة')));
       }
     }
     return confirmed ?? false;

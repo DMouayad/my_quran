@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/utils.dart';
 
 class AutoScrollSheet extends StatelessWidget {
-  const AutoScrollSheet({
+  const new({
     required this.settingsController,
     required this.isAutoScrolling,
     required this.onToggleAutoScroll,

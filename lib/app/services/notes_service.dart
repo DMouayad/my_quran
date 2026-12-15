@@ -5,8 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 class NotesService {
-  factory NotesService() => _instance;
-  NotesService._internal();
+  factory() => _instance;
+  new _internal();
   static final NotesService _instance = NotesService._internal();
 
   static const String _notesKey = 'verse_notes';

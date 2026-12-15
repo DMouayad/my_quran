@@ -1,17 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/quran/quran.dart';
 
 class QuranNavigationBottomSheet extends StatefulWidget {
-  const QuranNavigationBottomSheet({
-    required this.initialPage,
-    required this.onNavigate,
-    super.key,
-  });
+  const new({required this.initialPage, required this.onNavigate, super.key});
 
   final int initialPage;
   final void Function({

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/bookmark_service.dart';
 import 'package:my_quran/app/utils.dart';
 
 class ManageCategoriesScreen extends StatefulWidget {
-  const ManageCategoriesScreen({super.key});
+  const new({super.key});
 
   @override
   State<ManageCategoriesScreen> createState() => _ManageCategoriesScreenState();
@@ -191,7 +191,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
 }
 
 class _CategoryFormDialog extends StatefulWidget {
-  const _CategoryFormDialog({
+  const new({
     required this.title,
     required this.titleController,
     required this.initialColor,

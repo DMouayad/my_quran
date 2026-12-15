@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/models.dart';
 
 const _seedColor = Color(0xFF0F766E);

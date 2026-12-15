@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show FontWeight;
 
 import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/theme.dart';
 import 'package:my_quran/app/services/search_service.dart';
@@ -11,7 +11,7 @@ import 'package:my_quran/quran/quran.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class SettingsController extends ChangeNotifier {
-  SettingsController({required this.settingsService});
+  new({required this.settingsService});
 
   final SettingsService settingsService;
 

@@ -1,13 +1,9 @@
 class VerseLocation {
   // Word position in verse
 
-  VerseLocation({
-    required this.surah,
-    required this.verse,
-    required this.position,
-  });
+  new({required this.surah, required this.verse, required this.position});
 
-  factory VerseLocation.fromJson(Map<String, dynamic> json) => VerseLocation(
+  factory fromJson(Map<String, dynamic> json) => VerseLocation(
     surah: json['surah'] as int,
     verse: json['verse'] as int,
     position: json['position'] as int,
@@ -24,7 +20,7 @@ class VerseLocation {
 }
 
 class SearchResult {
-  SearchResult({required this.surah, required this.verse});
+  new({required this.surah, required this.verse});
   final int surah;
   final int verse;
 }

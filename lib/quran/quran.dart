@@ -15,7 +15,7 @@ import 'package:my_quran/quran/data/surah_data.dart';
 import 'package:my_quran/quran/data/warsh_page_data.dart';
 
 class Quran {
-  Quran._();
+  new _();
   static final instance = Quran._();
 
   /// The text displayed to the user (Visual)

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/search/processor.dart';
@@ -10,7 +10,7 @@ import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/quran/quran.dart';
 
 class QuranSearchBottomSheet extends StatefulWidget {
-  const QuranSearchBottomSheet({
+  const new({
     required this.verseFontFamily,
     required this.onNavigateToPage,
     super.key,
@@ -129,9 +129,8 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 filled: true,
-                fillColor: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.applyOpacity(0.3),
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
+                    .applyOpacity(0.3),
               ),
               onChanged: _onSearchChanged,
             ),
@@ -147,9 +146,10 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
   Widget _buildFiltersBar(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final tokensCount = ArabicTextProcessor.tokenize(
-      _controller.text,
-    ).map(ArabicTextProcessor.normalize).where((t) => t.isNotEmpty).length;
+    final tokensCount = ArabicTextProcessor.tokenize(_controller.text)
+        .map(ArabicTextProcessor.normalize)
+        .where((t) => t.isNotEmpty)
+        .length;
 
     final showOperator = tokensCount >= 2;
 
@@ -323,7 +323,7 @@ class _QuranSearchBottomSheetState extends State<QuranSearchBottomSheet> {
 }
 
 class SearchResultItem extends StatelessWidget {
-  const SearchResultItem({
+  const new({
     required this.verseFontFamily,
     required this.hit,
     required this.effectiveMode,
@@ -402,7 +402,7 @@ class SearchResultItem extends StatelessWidget {
 }
 
 class _HighlightedText extends StatelessWidget {
-  const _HighlightedText({
+  const new({
     required this.verseFontFamily,
     required this.plainText,
     required this.displayText,
@@ -464,9 +464,9 @@ class _HighlightedText extends StatelessWidget {
 
     // ---- 2) Keep original display tokens for rendering (PUA+RLM ordering),
     // but remove tokens that become empty after stripping bidi.
-    final displayTokens = _splitDisplayTokens(
-      displayText,
-    ).where((t) => _stripBidi(t).trim().isNotEmpty).toList();
+    final displayTokens = _splitDisplayTokens(displayText)
+        .where((t) => _stripBidi(t).trim().isNotEmpty)
+        .toList();
 
     // ---- 3) Build display->plain mapping (consume only display word tokens)
     final displayToPlain = <int?>[];

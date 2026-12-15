@@ -1,7 +1,7 @@
 part of 'settings_screen.dart';
 
 class BackupSettings extends StatelessWidget {
-  const BackupSettings({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -13,8 +13,7 @@ class BackupSettings extends StatelessWidget {
             _ActionRow(
               icon: Icons.upload_file,
               title: 'تصدير نسخة احتياطية',
-              subtitle:
-                  'مشاركة الملف — سيتم تنزيله تلقائياً إذا كانت المشاركة غير مدعومة',
+              subtitle: 'مشاركة الملف — سيتم تنزيله تلقائياً إذا كانت المشاركة غير مدعومة',
               onTap: () async {
                 await BackupService().exportAndShare();
               },
@@ -75,13 +74,12 @@ class BackupSettings extends StatelessWidget {
                 if (mode == null) return;
 
                 if (!context.mounted) return;
-                unawaited(
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (_) =>
-                        const Center(child: CircularProgressIndicator()),
-                  ),
+
+                showDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) =>
+                      const Center(child: CircularProgressIndicator()),
                 );
 
                 try {

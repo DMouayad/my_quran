@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:my_quran/app/font_size_controller.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/pages/home_page.dart';
@@ -58,7 +57,7 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp(this.lastPosition, this.settingsController, {super.key});
+  const new(this.lastPosition, this.settingsController, {super.key});
   final ReadingPosition? lastPosition;
   final SettingsController settingsController;
 

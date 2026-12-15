@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/utils.dart';
@@ -9,7 +10,7 @@ import 'package:my_quran/quran/quran.dart';
 enum NotesSort { updatedDesc, updatedAsc, createdDesc, createdAsc }
 
 class NotesScreen extends StatefulWidget {
-  const NotesScreen({super.key});
+  const new({super.key});
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -127,9 +128,8 @@ class _NotesScreenState extends State<NotesScreen> {
       labelText: labelText,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       filled: true,
-      fillColor: Theme.of(
-        context,
-      ).colorScheme.surfaceContainerHighest.applyOpacity(0.3),
+      fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
+          .applyOpacity(0.3),
     );
   }
 

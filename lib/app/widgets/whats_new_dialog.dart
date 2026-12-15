@@ -2,13 +2,13 @@
 // Run: dart run scripts/update_whats_new.dart
 // Version: 1.8.2
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ignore_for_file: lines_longer_than_80_chars ()
 
 class WhatsNewDialog extends StatelessWidget {
-  const WhatsNewDialog({super.key});
+  const new({super.key});
 
   static const String _currentVersion = '1.8.2';
   static const String _seenKey = 'whats_new_seen_version';
@@ -600,7 +600,7 @@ class WhatsNewDialog extends StatelessWidget {
 }
 
 class _VersionSection extends StatelessWidget {
-  const _VersionSection({
+  const new({
     required this.version,
     required this.isCurrent,
     required this.categories,
@@ -629,9 +629,8 @@ class _VersionSection extends StatelessWidget {
           children: [
             Text(
               'v$version',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (isCurrent) ...[
               const SizedBox(width: 8),
@@ -659,7 +658,7 @@ class _VersionSection extends StatelessWidget {
 }
 
 class _CategorySection extends StatelessWidget {
-  const _CategorySection({
+  const new({
     required this.title,
     required this.icon,
     required this.color,

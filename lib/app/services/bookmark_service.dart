@@ -2,14 +2,14 @@
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:my_quran/app/models.dart';
 
 class BookmarkService {
-  factory BookmarkService() => _instance;
-  BookmarkService._internal();
+  factory() => _instance;
+  new _internal();
   static final BookmarkService _instance = BookmarkService._internal();
 
   static const String _bookmarksKey = 'verse_bookmarks';

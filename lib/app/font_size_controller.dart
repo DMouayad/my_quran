@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FontSizeController extends ChangeNotifier {
-  factory FontSizeController() => _instance;
+  factory() => _instance;
 
-  FontSizeController._internal();
+  new _internal();
 
   static final FontSizeController _instance = FontSizeController._internal();
 

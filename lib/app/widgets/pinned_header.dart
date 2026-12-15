@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/settings_controller.dart';
@@ -6,7 +6,7 @@ import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/quran/quran.dart';
 
 class PinnedHeader extends StatelessWidget {
-  const PinnedHeader({
+  const new({
     required this.settingsController,
     required this.currentPositionNotifier,
     required this.goToPage,
@@ -145,13 +145,12 @@ class PinnedHeader extends StatelessWidget {
             children: [
               TextField(
                 maxLength: 2,
-                buildCounter:
-                    (
-                      context, {
-                      required currentLength,
-                      required isFocused,
-                      required maxLength,
-                    }) => const SizedBox.shrink(),
+                buildCounter: (
+                  context, {
+                  required currentLength,
+                  required isFocused,
+                  required maxLength,
+                }) => const SizedBox.shrink(),
                 autofocus: true,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 keyboardType: TextInputType.number,
@@ -246,13 +245,12 @@ class PinnedHeader extends StatelessWidget {
         children: [
           TextField(
             maxLength: 2,
-            buildCounter:
-                (
-                  context, {
-                  required currentLength,
-                  required isFocused,
-                  required maxLength,
-                }) => const SizedBox.shrink(),
+            buildCounter: (
+              context, {
+              required currentLength,
+              required isFocused,
+              required maxLength,
+            }) => const SizedBox.shrink(),
             autofocus: true,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             keyboardType: TextInputType.number,
@@ -336,7 +334,7 @@ class PinnedHeader extends StatelessWidget {
 }
 
 class _SearchSurahDialog extends StatefulWidget {
-  const _SearchSurahDialog({required this.onSurahTapped});
+  const new({required this.onSurahTapped});
   final void Function(int surahNumber) onSurahTapped;
   @override
   State<_SearchSurahDialog> createState() => _SearchSurahDialogState();

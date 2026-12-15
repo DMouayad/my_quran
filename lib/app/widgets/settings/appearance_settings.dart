@@ -1,7 +1,7 @@
 part of 'settings_screen.dart';
 
 class AppearanceSettings extends StatelessWidget {
-  const AppearanceSettings({
+  const new({
     required this.fontController,
     required this.settingsController,
     super.key,
@@ -159,7 +159,7 @@ String _themeLabel(AppTheme theme) => switch (theme) {
 /// so it visually matches every other row in the group — same leading
 /// icon chip, same title/subtitle typography — while still expanding.
 class _ThemeExpansionRow extends StatelessWidget {
-  const _ThemeExpansionRow({required this.settingsController});
+  const new({required this.settingsController});
 
   final SettingsController settingsController;
 
@@ -193,7 +193,7 @@ class _ThemeExpansionRow extends StatelessWidget {
 }
 
 class ThemeTilesPicker extends StatelessWidget {
-  const ThemeTilesPicker({
+  const new({
     required this.selected,
     required this.onChanged,
     required this.supportsDynamic,
@@ -249,7 +249,7 @@ class ThemeTilesPicker extends StatelessWidget {
 }
 
 class _ThemeTile extends StatelessWidget {
-  const _ThemeTile({
+  const new({
     required this.title,
     required this.description,
     required this.previewColors,

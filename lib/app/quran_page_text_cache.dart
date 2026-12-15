@@ -5,7 +5,7 @@ import 'package:my_quran/quran/quran.dart';
 
 @immutable
 class VerseSegment {
-  const VerseSegment({
+  const new({
     required this.verse,
     required this.text,
     required this.symbolText,
@@ -22,7 +22,7 @@ class VerseSegment {
 
 @immutable
 class SurahBlockText {
-  const SurahBlockText({required this.surahNumber, required this.segments});
+  const new({required this.surahNumber, required this.segments});
 
   final int surahNumber;
   final List<VerseSegment> segments; // in visual order
@@ -30,7 +30,7 @@ class SurahBlockText {
 
 @immutable
 class QuranPageTextModel {
-  const QuranPageTextModel({
+  const new({
     required this.pageNumber,
     required this.surahs,
     required this.blocks,
@@ -42,7 +42,7 @@ class QuranPageTextModel {
 }
 
 class QuranPageTextCache {
-  QuranPageTextCache._();
+  new _();
   static final instance = QuranPageTextCache._();
 
   // Bump this when Quran.data changes (i.e., switching JSON dataset).
