@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/utils.dart';
@@ -46,9 +45,15 @@ class PinnedHeader extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () => onSurahTapped(context),
-                      child: Text(
-                        '${getArabicNumber(position.surahNumber)} - '
-                        '$surahName',
+                      child: ListenableBuilder(
+                        listenable: settingsController,
+                        builder: (context, child) {
+                          final style = settingsController.numeralStyle;
+                          final label =
+                              '${formatNumber(position.surahNumber, style)}'
+                              ' - $surahName';
+                          return Text(label);
+                        },
                       ),
                     ),
                     // Juz + Hizb
@@ -58,19 +63,21 @@ class PinnedHeader extends StatelessWidget {
                         final hizbDisplay = settingsController.hizbDisplay;
                         final parts = <String>[];
 
+                        final style = settingsController.numeralStyle;
+
                         if (!hizbDisplay.isReplaceJuz) {
                           parts.add(
-                            'جزء ${getArabicNumber(position.juzNumber)}',
+                            'جزء ${formatNumber(position.juzNumber, style)}',
                           );
                         }
 
                         if (!hizbDisplay.isHidden) {
                           parts.add(
-                            'حزب ${getArabicNumber(position.hizbNumber)}',
+                            'حزب ${formatNumber(position.hizbNumber, style)}',
                           );
                           if (hizbDisplay.withQuarter) {
                             parts.add(
-                              ' (${getArabicNumber(position.hizbQuarter)}/٤)',
+                              ' (${formatNumber(position.hizbQuarter, style)}/${formatNumber(4, style)})',
                             );
                           }
                         }
@@ -92,13 +99,19 @@ class PinnedHeader extends StatelessWidget {
                     onTap: () => onPageNumberTapped(context),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
-                      child: Text(
-                        getArabicNumber(position.pageNumber),
-                        key: ValueKey(position.pageNumber),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20,
-                          color: Theme.of(context).colorScheme.primary,
+                      child: ListenableBuilder(
+                        listenable: settingsController,
+                        builder: (context, child) => Text(
+                          formatNumber(
+                            position.pageNumber,
+                            settingsController.numeralStyle,
+                          ),
+                          key: ValueKey(position.pageNumber),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 20,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                       ),
                     ),
@@ -152,10 +165,10 @@ class PinnedHeader extends StatelessWidget {
                   required maxLength,
                 }) => const SizedBox.shrink(),
                 autofocus: true,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [localizedDigitsFormatter],
                 keyboardType: TextInputType.number,
                 style: const TextStyle(fontSize: 18),
-                onChanged: (value) => hizb = int.tryParse(value),
+                onChanged: (value) => hizb = parseLocalizedInt(value),
                 onSubmitted: (_) => validateAndGo(hizb, selectedQuarter),
               ),
               const SizedBox(height: 16),
@@ -252,12 +265,12 @@ class PinnedHeader extends StatelessWidget {
               required maxLength,
             }) => const SizedBox.shrink(),
             autofocus: true,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: [localizedDigitsFormatter],
             keyboardType: TextInputType.number,
             style: const TextStyle(fontSize: 18),
-            onChanged: (value) => juz = int.tryParse(value),
+            onChanged: (value) => juz = parseLocalizedInt(value),
             onSubmitted: (value) {
-              validateAndGo(int.tryParse(value));
+              validateAndGo(parseLocalizedInt(value));
             },
           ),
           const SizedBox(height: 16),
@@ -290,7 +303,7 @@ class PinnedHeader extends StatelessWidget {
         children: [
           TextFormField(
             autofocus: true,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: [localizedDigitsFormatter],
             keyboardType: TextInputType.number,
             style: const TextStyle(fontSize: 18),
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -299,13 +312,13 @@ class PinnedHeader extends StatelessWidget {
                 return 'الرجاء إدخال رقم صفحة';
               }
 
-              final page = int.tryParse(value!);
+              final page = parseLocalizedInt(value);
               if (page is! int || page < 1 || page > Quran.totalPagesCount) {
                 return 'الرجاء إدخال رقم صفحة صحيح';
               }
               return null;
             },
-            onChanged: (value) => page = int.tryParse(value),
+            onChanged: (value) => page = parseLocalizedInt(value),
             onFieldSubmitted: (value) => validateAndGo(),
           ),
           const SizedBox(height: 16),
@@ -319,6 +332,7 @@ class PinnedHeader extends StatelessWidget {
     showAdaptiveDialog(
       context: context,
       builder: (context) => _SearchSurahDialog(
+        numeralStyle: settingsController.numeralStyle,
         onSurahTapped: (surahNumber) {
           Navigator.pop(context);
           final target = Quran.instance.resolveNavigation(surahNumber, 1);
@@ -334,8 +348,9 @@ class PinnedHeader extends StatelessWidget {
 }
 
 class _SearchSurahDialog extends StatefulWidget {
-  const new({required this.onSurahTapped});
+  const new({required this.onSurahTapped, required this.numeralStyle});
   final void Function(int surahNumber) onSurahTapped;
+  final NumeralStyle numeralStyle;
   @override
   State<_SearchSurahDialog> createState() => _SearchSurahDialogState();
 }
@@ -382,7 +397,7 @@ class _SearchSurahDialogState extends State<_SearchSurahDialog> {
                 itemBuilder: (context, index) => ListTile(
                   onTap: () => widget.onSurahTapped(items[index].number),
                   leading: Text(
-                    getArabicNumber(items[index].number),
+                    formatNumber(items[index].number, widget.numeralStyle),
                     style: TextStyle(
                       fontFamily: FontFamily.arabicNumbersFontFamily.name,
                       fontSize: 16,

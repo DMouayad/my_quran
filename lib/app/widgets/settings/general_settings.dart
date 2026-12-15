@@ -100,6 +100,31 @@ class GeneralSettings extends StatelessWidget {
           ],
         ),
         SettingsGroup(
+          title: 'الأرقام',
+          children: [
+            _SegmentedRow(
+              label: 'نوع الأرقام',
+              icon: Icons.numbers_outlined,
+              child: SegmentedButton<NumeralStyle>(
+                style: _segmentStyle(context.colorScheme),
+                segments: const [
+                  ButtonSegment(
+                    value: NumeralStyle.arabicIndic,
+                    label: Text('٠١٢٣'),
+                  ),
+                  ButtonSegment(
+                    value: NumeralStyle.western,
+                    label: Text('0123'),
+                  ),
+                ],
+                selected: {settingsController.numeralStyle},
+                onSelectionChanged: (selected) =>
+                    settingsController.numeralStyle = selected.first,
+              ),
+            ),
+          ],
+        ),
+        SettingsGroup(
           title: 'التمرير التلقائي',
           children: [
             ListenableBuilder(

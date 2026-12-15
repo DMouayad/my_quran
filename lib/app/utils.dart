@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter, TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 import 'package:my_quran/app/models.dart';
 
@@ -28,14 +30,47 @@ bool get isDesktopOrWeb => kIsWeb || isDesktopPlatform;
 bool isCompactWidth(BuildContext context) => MediaQuery.widthOf(context) < 700;
 bool isCompactWidthFromConstraints(BoxConstraints c) => c.maxWidth < 700;
 
-String getArabicNumber(int number) {
+/// Formats [number] in the digit set of [style].
+///
+/// Deliberately keyed off the explicit [NumeralStyle] setting instead of
+/// `package:intl`'s `NumberFormat`: in intl the generic `ar` locale
+/// defaults to Latin digits (see dart-lang/i18n#197), which would
+/// silently flip every Arabic UI user to `0–9`.
+String formatNumber(int number, NumeralStyle style) {
+  if (style.isWestern) return number.toString();
+
   const arabicNumerals = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return number
-      .toString()
-      .split('')
-      .map((digit) => arabicNumerals[int.parse(digit)])
-      .join();
+  final sign = number < 0 ? '-' : '';
+  final digits = number.abs().toString().split('');
+  return sign + digits.map((d) => arabicNumerals[int.parse(d)]).join();
 }
+
+/// Parses an integer typed/pasted in any supported digit set — Western
+/// `0–9`, Arabic-Indic `٠–٩` (U+0660–U+0669) or Extended Arabic-Indic
+/// `۰–۹` (U+06F0–U+06F9) — so numeric inputs accept whichever digits
+/// the user's keyboard produces, regardless of [NumeralStyle].
+int? parseLocalizedInt(String? value) {
+  if (value == null || value.isEmpty) return null;
+
+  final normalized = StringBuffer();
+  for (final rune in value.runes) {
+    if (rune >= 0x0660 && rune <= 0x0669) {
+      normalized.writeCharCode(0x30 + (rune - 0x0660));
+    } else if (rune >= 0x06F0 && rune <= 0x06F9) {
+      normalized.writeCharCode(0x30 + (rune - 0x06F0));
+    } else {
+      normalized.writeCharCode(rune);
+    }
+  }
+  return int.tryParse(normalized.toString());
+}
+
+/// [FilteringTextInputFormatter.digitsOnly] equivalent that also lets
+/// Arabic-Indic digits through (see [parseLocalizedInt]).
+TextInputFormatter get localizedDigitsFormatter =>
+    FilteringTextInputFormatter.allow(
+      RegExp('[0-9\u0660-\u0669\u06F0-\u06F9]'),
+    );
 
 extension ColorOpacity on Color {
   Color applyOpacity(double opacity) {

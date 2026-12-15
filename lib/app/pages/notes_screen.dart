@@ -10,7 +10,9 @@ import 'package:my_quran/quran/quran.dart';
 enum NotesSort { updatedDesc, updatedAsc, createdDesc, createdAsc }
 
 class NotesScreen extends StatefulWidget {
-  const new({super.key});
+  const new({required this.numeralStyle, super.key});
+
+  final NumeralStyle numeralStyle;
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -209,6 +211,10 @@ class _NotesScreenState extends State<NotesScreen> {
                               final n = items[i];
                               final surahName = Quran.instance
                                   .getSurahNameArabic(n.surah);
+                              final verseLabel = formatNumber(
+                                n.verse,
+                                widget.numeralStyle,
+                              );
 
                               return Card(
                                 elevation: 0,
@@ -219,8 +225,7 @@ class _NotesScreenState extends State<NotesScreen> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   subtitle: Text(
-                                    'سورة $surahName •'
-                                    ' الآية ${getArabicNumber(n.verse)}',
+                                    'سورة $surahName • الآية $verseLabel',
                                   ),
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () => _edit(n),
