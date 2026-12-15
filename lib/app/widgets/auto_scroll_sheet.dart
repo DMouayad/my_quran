@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/utils.dart';
 
@@ -30,6 +31,7 @@ class AutoScrollSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final ppm = _ppmFor(settingsController.autoScrollIntervalMs);
 
     return Container(
@@ -63,7 +65,7 @@ class AutoScrollSheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'التمرير التلقائي',
+                    l10n.autoScroll,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -82,7 +84,7 @@ class AutoScrollSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  '$ppm ص/د',
+                  l10n.pagesPerMinute(ppm),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -164,7 +166,7 @@ class AutoScrollSheet extends StatelessWidget {
                     : Icons.play_circle_filled_outlined,
               ),
               label: Text(
-                isAutoScrolling ? 'إيقاف' : 'بدء',
+                isAutoScrolling ? l10n.stop : l10n.start,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,

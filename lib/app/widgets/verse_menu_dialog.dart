@@ -2,6 +2,7 @@ import 'dart:async' show Timer;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/widgets/bookmark_category_picker.dart';
 
 import 'package:my_quran/app/widgets/edit_note_dialog.dart';
@@ -172,6 +173,8 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
       padding: const EdgeInsets.all(20),
       child: Text(
         widget.verse.text,
+        // Qur'an text is always RTL, whatever the UI locale direction is.
+        textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: widget.fontSize.clamp(16, maxFont),
@@ -217,8 +220,10 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
         decoration: BoxDecoration(
           color: colorScheme.tertiaryContainer.applyOpacity(0.3),
           borderRadius: BorderRadius.circular(8),
-          border: Border(
-            right: BorderSide(
+          // Accent border on the reading-start edge (right in RTL, left
+          // in LTR).
+          border: BorderDirectional(
+            start: BorderSide(
               color: colorScheme.tertiary.applyOpacity(0.5),
               width: 3,
             ),
@@ -322,9 +327,9 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
               ),
               child: Row(
                 children: [
-                  Text(Quran.instance.getSurahNameArabic(widget.surah)),
+                  Text(context.localizedSurahName(widget.surah)),
                   const Text(' - '),
-                  const Text('الآية '),
+                  Text('${context.l10n.verse} '),
                   Text(
                     formatNumber(widget.verse.number, widget.numeralStyle),
                     style: TextStyle(
@@ -421,14 +426,11 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
     // 1+ notes: open manager sheet (add/edit/delete)
     await showOverlay<void>(
       context,
-      widget: Directionality(
-        textDirection: TextDirection.rtl,
-        child: VerseNotesManager(
-          surah: widget.surah,
-          verse: widget.verse.number,
-          numeralStyle: widget.numeralStyle,
-          onChanged: _loadNotes,
-        ),
+      widget: VerseNotesManager(
+        surah: widget.surah,
+        verse: widget.verse.number,
+        numeralStyle: widget.numeralStyle,
+        onChanged: _loadNotes,
       ),
       mobileConfig: const MobileOverlayConfig(
         useRootNavigator: true,
@@ -443,14 +445,17 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
   }
 
   void _copyVerse(BuildContext context) {
-    final surahName = Quran.instance.getSurahNameArabic(widget.surah);
+    final l10n = context.l10n;
+    final surahName = context.localizedSurahName(widget.surah);
     final verseInPlainText = Quran.instance.getVerseInPlainText(
       widget.surah,
       widget.verse.number,
     );
     final verseLabel = formatNumber(widget.verse.number, widget.numeralStyle);
+    // Composed rather than a single template so the verse number keeps the
+    // selected numeral style (see NumeralStyle).
     final textToCopy =
-        'سورة $surahName - الآية {$verseLabel}\n'
+        '${l10n.surahNamed(surahName)} - ${l10n.verseNamed(verseLabel)}\n'
         '"$verseInPlainText"\n';
     Clipboard.setData(ClipboardData(text: textToCopy));
   }
@@ -496,29 +501,32 @@ class _ActionButtonsState extends State<_ActionButtons> {
   bool _isCopied = false;
   Timer? _copyTimer;
 
-  List<_ActionButton> get buttons => [
-    (
-      action: _Action.copy,
-      icon: _isCopied ? Icons.check_circle : Icons.copy,
-      label: _isCopied ? 'تم النسخ' : 'نسخ الآية',
-      onTap: _handleCopyButtonTap,
-      isClicked: _isCopied,
-    ),
-    (
-      action: _Action.bookmark,
-      icon: widget.isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-      label: widget.isBookmarked ? 'تعديل العلامة' : 'إضافة علامة',
-      onTap: widget.onOpenBookmarkPicker,
-      isClicked: widget.isBookmarked,
-    ),
-    (
-      action: _Action.notes,
-      icon: widget.hasNotes ? Icons.edit_note : Icons.note_add_outlined,
-      label: 'ملاحظات',
-      onTap: widget.onOpenNotes,
-      isClicked: false,
-    ),
-  ];
+  List<_ActionButton> get buttons {
+    final l10n = context.l10n;
+    return [
+      (
+        action: _Action.copy,
+        icon: _isCopied ? Icons.check_circle : Icons.copy,
+        label: _isCopied ? l10n.copied : l10n.copyVerse,
+        onTap: _handleCopyButtonTap,
+        isClicked: _isCopied,
+      ),
+      (
+        action: _Action.bookmark,
+        icon: widget.isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+        label: widget.isBookmarked ? l10n.changeBookmark : l10n.addBookmark,
+        onTap: widget.onOpenBookmarkPicker,
+        isClicked: widget.isBookmarked,
+      ),
+      (
+        action: _Action.notes,
+        icon: widget.hasNotes ? Icons.edit_note : Icons.note_add_outlined,
+        label: l10n.notes,
+        onTap: widget.onOpenNotes,
+        isClicked: false,
+      ),
+    ];
+  }
 
   void _handleCopyButtonTap() {
     _copyTimer?.cancel();
@@ -570,12 +578,16 @@ class _ActionButtonsState extends State<_ActionButtons> {
 
     return ListTile(
       onTap: button.onTap,
+      // Directional (not physical) corners: the first button sits at the
+      // start edge (right in RTL, left in LTR) and the last at the end
+      // edge, so rounding bottomStart/bottomEnd matches the dialog's
+      // corners in both directions.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.only(
-          bottomRight: button == buttons.first
+        borderRadius: BorderRadiusDirectional.only(
+          bottomStart: button == buttons.first
               ? const Radius.circular(16)
               : Radius.zero,
-          bottomLeft: button == buttons.last
+          bottomEnd: button == buttons.last
               ? const Radius.circular(16)
               : Radius.zero,
         ),

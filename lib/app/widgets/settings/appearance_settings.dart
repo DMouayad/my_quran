@@ -12,6 +12,7 @@ class AppearanceSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isWarsh = settingsController.fontFamily == FontFamily.warsh;
     final showFontWeight = settingsController.fontFamily != FontFamily.rustam;
 
@@ -19,13 +20,13 @@ class AppearanceSettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'السمة',
+          title: l10n.theme,
           children: [
             _ThemeExpansionRow(settingsController: settingsController),
             _ToggleRow(
               icon: Icons.contrast,
-              title: 'خلفية سوداء للوضع الداكن',
-              subtitle: 'خلفية سوداء تماماً لشاشات AMOLED',
+              title: l10n.blackBackgroundDarkMode,
+              subtitle: l10n.blackBackgroundDarkModeSubtitle,
               value: settingsController.useTrueBlackBgColor,
               onChanged: (v) => settingsController.useTrueBlackBgColor = v,
             ),
@@ -33,10 +34,10 @@ class AppearanceSettings extends StatelessWidget {
         ),
 
         SettingsGroup(
-          title: 'الخط',
+          title: l10n.font,
           children: [
             _StepperRow(
-              label: 'حجم الخط',
+              label: l10n.fontSize,
               icon: Icons.format_size,
               value: fontController.fontSize.round().toString(),
               onDecrease: fontController.isAtMinFont
@@ -47,10 +48,10 @@ class AppearanceSettings extends StatelessWidget {
                   : fontController.increaseFontSize,
             ),
             _StepperRow(
-              label: 'ارتفاع الأسطر',
+              label: l10n.lineHeight,
               icon: Icons.height,
               value: fontController.isDefaultLineHeight
-                  ? 'تلقائي'
+                  ? l10n.automatic
                   : fontController.lineHeight!.toStringAsFixed(1),
               onDecrease: fontController.isAtMinLineHeight
                   ? null
@@ -63,12 +64,18 @@ class AppearanceSettings extends StatelessWidget {
             ),
             if (showFontWeight)
               _SegmentedRow(
-                label: 'سماكة الخط',
+                label: l10n.fontWeight,
                 icon: Icons.format_bold,
                 child: SegmentedButton<FontWeight>(
-                  segments: const [
-                    ButtonSegment(value: FontWeight.w500, label: Text('عادي')),
-                    ButtonSegment(value: FontWeight.w600, label: Text('عريض')),
+                  segments: [
+                    ButtonSegment(
+                      value: FontWeight.w500,
+                      label: Text(l10n.normal),
+                    ),
+                    ButtonSegment(
+                      value: FontWeight.w600,
+                      label: Text(l10n.bold),
+                    ),
                   ],
                   style: _segmentStyle(context.colorScheme),
                   selected: {settingsController.fontWeight},
@@ -79,21 +86,21 @@ class AppearanceSettings extends StatelessWidget {
               ),
             if (!isWarsh)
               _SegmentedRow(
-                label: 'نوع الخط',
+                label: l10n.fontType,
                 icon: Icons.type_specimen,
                 child: SegmentedButton<FontFamily>(
                   segments: [
                     ButtonSegment(
                       value: FontFamily.hafs,
                       label: Text(
-                        'الرسم العثماني',
+                        l10n.uthmanicScript,
                         style: TextStyle(fontFamily: FontFamily.hafs.name),
                       ),
                     ),
                     ButtonSegment(
                       value: FontFamily.rustam,
                       label: Text(
-                        'خط المدينة',
+                        l10n.madinaFont,
                         style: TextStyle(fontFamily: FontFamily.rustam.name),
                       ),
                     ),
@@ -113,24 +120,24 @@ class AppearanceSettings extends StatelessWidget {
         ),
 
         SettingsGroup(
-          title: 'العرض',
+          title: l10n.display,
           children: [
             _SegmentedRow(
-              label: 'محاذاة النص',
+              label: l10n.textAlignment,
               icon: Icons.format_align_center,
               child: SegmentedButton<TextAlignOption>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: TextAlignOption.justify,
-                    label: Text('متساوي'),
+                    label: Text(l10n.alignJustify),
                   ),
                   ButtonSegment(
                     value: TextAlignOption.center,
-                    label: Text('وسط'),
+                    label: Text(l10n.alignCenter),
                   ),
                   ButtonSegment(
                     value: TextAlignOption.start,
-                    label: Text('يمين'),
+                    label: Text(l10n.alignStart),
                   ),
                 ],
                 style: _segmentStyle(context.colorScheme),
@@ -148,11 +155,14 @@ class AppearanceSettings extends StatelessWidget {
 
 // ───────────────────────── theme picker ─────────────────────────
 
-String _themeLabel(AppTheme theme) => switch (theme) {
-  AppTheme.myQuran => 'قرآني',
-  AppTheme.sepia => 'سيبيا',
-  AppTheme.dynamic => 'ألوان جهازك',
-};
+String _themeLabel(BuildContext context, AppTheme theme) {
+  final l10n = context.l10n;
+  return switch (theme) {
+    AppTheme.myQuran => l10n.themeMyQuran,
+    AppTheme.sepia => l10n.themeSepia,
+    AppTheme.dynamic => l10n.themeYourDeviceColors,
+  };
+}
 
 /// Themed row that expands inline to reveal [ThemeTilesPicker].
 /// Kept as its own widget (instead of `ExpansionTile` styled ad-hoc)
@@ -165,6 +175,7 @@ class _ThemeExpansionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Theme(
       // Kill the default ExpansionTile top/bottom border lines so it
       // blends seamlessly into the surrounding SettingsGroup card.
@@ -174,11 +185,11 @@ class _ThemeExpansionRow extends StatelessWidget {
         tilePadding: const EdgeInsets.symmetric(horizontal: 14),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         leading: const _SettingsIcon(Icons.palette_outlined),
-        title: const Text(
-          'السمة',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        title: Text(
+          l10n.theme,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(_themeLabel(settingsController.appTheme)),
+        subtitle: Text(_themeLabel(context, settingsController.appTheme)),
         children: [
           ThemeTilesPicker(
             selected: settingsController.appTheme,
@@ -208,11 +219,12 @@ class ThemeTilesPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         _ThemeTile(
-          title: 'قرآني',
-          description: 'المظهر الافتراضي الخاص بتطبيق "قرآني"',
+          title: l10n.themeMyQuran,
+          description: l10n.themeMyQuranDescription,
           previewColors: (
             bg: const Color(0xFFFAFDFC),
             accent: const Color(0xFF0F766E),
@@ -221,8 +233,8 @@ class ThemeTilesPicker extends StatelessWidget {
           onTap: () => onChanged(AppTheme.myQuran),
         ),
         _ThemeTile(
-          title: 'سيبيا',
-          description: 'ألوان مشابهة للورق، مريحة للعين',
+          title: l10n.themeSepia,
+          description: l10n.themeSepiaDescription,
           previewColors: (
             bg: const Color(0xFFF2E7DA),
             accent: const Color(0xFF7A5A3A),
@@ -232,8 +244,8 @@ class ThemeTilesPicker extends StatelessWidget {
         ),
         if (supportsDynamic)
           _ThemeTile(
-            title: 'ألوان جهازك',
-            description: 'يستخدم ألوان جهازك الشخصية مع التبديل التلقائي',
+            title: l10n.themeYourDeviceColors,
+            description: l10n.themeYourDeviceColorsDescription,
             previewColors: (
               bg:
                   deviceLightScheme?.primaryContainer ??

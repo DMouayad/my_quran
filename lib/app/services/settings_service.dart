@@ -13,12 +13,28 @@ class SettingsService {
 
   final _prefs = SharedPreferencesAsync();
 
+  static const String _languageKey = 'language';
+
+  /// Language codes the UI is localized for (`ar` template, `en`).
+  static const Set<String> supportedLanguages = {'ar', 'en'};
+
   Future<void> setLanguage(String language) async {
-    await _prefs.setString('language', language);
+    if (!supportedLanguages.contains(language)) return;
+    await _prefs.setString(_languageKey, language);
   }
 
+  /// App language (`ar`/`en`). First run (nothing saved yet) follows the
+  /// device locale — English devices get English, everything else Arabic —
+  /// and the computed default is persisted so it stays stable afterwards.
+  /// An explicit choice in Settings always wins.
   Future<String> loadLanguage() async {
-    final language = await _prefs.getString('language') ?? 'ar';
+    final saved = await _prefs.getString(_languageKey);
+    if (saved != null && supportedLanguages.contains(saved)) return saved;
+
+    final language = PlatformDispatcher.instance.locale.languageCode == 'en'
+        ? 'en'
+        : 'ar';
+    unawaited(setLanguage(language)); // persist first-run default
     return language;
   }
 

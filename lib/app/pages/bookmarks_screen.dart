@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/pages/bookmark_categories_page.dart';
 import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/settings_controller.dart';
@@ -103,54 +104,44 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final filtered = _filteredBookmarks;
+    final l10n = context.l10n;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Builder(
-        builder: (context) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('العلامات المرجعية'),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.category_outlined),
-                  tooltip: 'إدارة التصنيفات',
-                  onPressed: _openCategoryManagement,
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.bookmarks),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.category_outlined),
+            tooltip: l10n.manageCategories,
+            onPressed: _openCategoryManagement,
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                // ── Category filter chips ──
+                _buildCategoryFilter(colorScheme),
+
+                // ── Bookmarks list ──
+                Expanded(
+                  child: filtered.isEmpty
+                      ? _buildEmptyState()
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            return _buildBookmarkCard(context, filtered[index]);
+                          },
+                        ),
                 ),
               ],
             ),
-            body: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : Column(
-                    children: [
-                      // ── Category filter chips ──
-                      _buildCategoryFilter(colorScheme),
-
-                      // ── Bookmarks list ──
-                      Expanded(
-                        child: filtered.isEmpty
-                            ? _buildEmptyState()
-                            : ListView.separated(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                itemCount: filtered.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 8),
-                                itemBuilder: (context, index) {
-                                  return _buildBookmarkCard(
-                                    context,
-                                    filtered[index],
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
-                  ),
-          );
-        },
-      ),
     );
   }
 
@@ -173,7 +164,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             final count = _allBookmarks.length;
             return FilterChip(
               selected: isSelected,
-              label: Text('الكل ($count)'),
+              label: Text(context.l10n.allCategoriesCount(count)),
               avatar: isSelected
                   ? null
                   : Icon(
@@ -197,7 +188,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
 
           return FilterChip(
             selected: isSelected,
-            label: Text('${cat.title} ($count)'),
+            label: Text('${context.localizedCategoryTitle(cat)} ($count)'),
             avatar: isSelected
                 ? null
                 : CircleAvatar(backgroundColor: cat.color, radius: 7),
@@ -235,8 +226,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 const SizedBox(height: 16),
                 Text(
                   isFiltered
-                      ? 'لا توجد علامات في هذا التصنيف'
-                      : 'لا توجد علامات مرجعية بعد',
+                      ? context.l10n.noBookmarksInCategory
+                      : context.l10n.noBookmarksYet,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -245,8 +236,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 const SizedBox(height: 8),
                 Text(
                   isFiltered
-                      ? 'جرّب اختيار تصنيف آخر أو عرض الكل'
-                      : 'اضغط مطولاً على أي آية لإضافة علامة',
+                      ? context.l10n.tryAnotherCategoryOrViewAll
+                      : context.l10n.longPressVerseToAddBookmark,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant
                         .applyOpacity(0.7),
@@ -267,13 +258,14 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
 
   Widget _buildBookmarkCard(BuildContext context, VerseBookmark bookmark) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final category = _getCategoryFor(bookmark);
-    final surahName = Quran.instance.getSurahNameArabic(bookmark.surah);
+    final surahName = context.localizedSurahName(bookmark.surah);
     // Preview must not throw when the bookmark was saved under another
     // riwaya (e.g. Hafs-only 2:286 while Warsh is active).
     final verseText =
         Quran.instance.tryGetVerse(bookmark.surah, bookmark.verse) ??
-        '(الآية غير متوفرة في هذه الرواية)';
+        l10n.verseNotAvailableInRiwaya;
 
     // Truncate verse text for preview
     final previewText = verseText.length > 100
@@ -338,7 +330,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'سورة $surahName',
+                            l10n.surahNamed(surahName),
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -347,8 +339,10 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'الآية ${_fmt(bookmark.verse)}  •  '
-                            'الصفحة ${_fmt(bookmark.pageNumber)}',
+                            l10n.verseAndPage(
+                              _fmt(bookmark.verse),
+                              _fmt(bookmark.pageNumber),
+                            ),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
@@ -372,7 +366,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          category.title,
+                          context.localizedCategoryTitle(category),
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
                                 color: category.color,
@@ -389,7 +383,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           size: 20,
                           color: colorScheme.onSurfaceVariant,
                         ),
-                        itemBuilder: (_) => _getBookmarkMenuItems(colorScheme),
+                        itemBuilder: (_) =>
+                            _getBookmarkMenuItems(context, colorScheme),
                         onSelected: (value) => _onMenuAction(value, bookmark),
                       ),
                   ],
@@ -407,6 +402,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   ),
                   child: Text(
                     previewText,
+                    // Qur'an text is always RTL, whatever the UI locale
+                    // direction is.
+                    textDirection: TextDirection.rtl,
                     style: TextStyle(
                       fontSize: 16,
                       height: 1.8,
@@ -438,8 +436,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                       Expanded(
                         child: Text(
                           notesCount == 0
-                              ? 'لا توجد ملاحظات'
-                              : 'ملاحظات: ${_fmt(notesCount)}'
+                              ? l10n.noNotes
+                              : '${l10n.notesCount(_fmt(notesCount))}'
                                     '${latestPreview != null ? ' • ${latestPreview.replaceAll('\n', ' ')}' : ''}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -454,7 +452,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         onPressed: () =>
                             _openNotesForVerse(bookmark.surah, bookmark.verse),
 
-                        child: Text(notesCount == 0 ? 'إضافة' : 'عرض'),
+                        child: Text(notesCount == 0 ? l10n.add : l10n.view),
                       ),
                     ],
                   ),
@@ -494,7 +492,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         MediaQuery.widthOf(context) - position.dx,
         MediaQuery.heightOf(context) - position.dy,
       ),
-      items: _getBookmarkMenuItems(colorScheme),
+      items: _getBookmarkMenuItems(context, colorScheme),
     );
 
     if (value != null && context.mounted) {
@@ -502,25 +500,29 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     }
   }
 
-  List<PopupMenuEntry<String>> _getBookmarkMenuItems(ColorScheme colorScheme) {
+  List<PopupMenuEntry<String>> _getBookmarkMenuItems(
+    BuildContext context,
+    ColorScheme colorScheme,
+  ) {
+    final l10n = context.l10n;
     return [
-      const PopupMenuItem(
+      PopupMenuItem(
         value: 'change_category',
         child: Row(
           children: [
-            Icon(Icons.category_outlined, size: 20),
-            SizedBox(width: 8),
-            Text('تغيير التصنيف'),
+            const Icon(Icons.category_outlined, size: 20),
+            const SizedBox(width: 8),
+            Text(l10n.changeCategory),
           ],
         ),
       ),
-      const PopupMenuItem(
+      PopupMenuItem(
         value: 'notes',
         child: Row(
           children: [
-            Icon(Icons.edit_note_outlined, size: 20),
-            SizedBox(width: 8),
-            Text('الملاحظات'),
+            const Icon(Icons.edit_note_outlined, size: 20),
+            const SizedBox(width: 8),
+            Text(l10n.notes),
           ],
         ),
       ),
@@ -530,7 +532,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           children: [
             Icon(Icons.delete_outline, size: 20, color: colorScheme.error),
             const SizedBox(width: 8),
-            Text('حذف', style: TextStyle(color: colorScheme.error)),
+            Text(l10n.delete, style: TextStyle(color: colorScheme.error)),
           ],
         ),
       ),
@@ -558,8 +560,10 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'الآية ${_fmt(bookmark.verse)} غير موجودة في هذه الرواية — '
-            'تم عرض الآية ${_fmt(target.verse)}',
+            context.l10n.verseNotInRiwayaShowingVerse(
+              _fmt(bookmark.verse),
+              _fmt(target.verse),
+            ),
           ),
         ),
       );
@@ -593,14 +597,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   Future<void> _openNotesSheet(int surah, int verse) async {
     await showOverlay<void>(
       context,
-      widget: Directionality(
-        textDirection: TextDirection.rtl,
-        child: VerseNotesManager(
-          surah: surah,
-          verse: verse,
-          numeralStyle: widget.settingsController.numeralStyle,
-          onChanged: _reloadAndNotify, // refresh cache + notify parent
-        ),
+      widget: VerseNotesManager(
+        surah: surah,
+        verse: verse,
+        numeralStyle: widget.settingsController.numeralStyle,
+        onChanged: _reloadAndNotify, // refresh cache + notify parent
       ),
       mobileConfig: const MobileOverlayConfig(
         isScrollControlled: true,
@@ -634,7 +635,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 const Icon(Icons.bookmark, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  'تغيير العلامة',
+                  context.l10n.changeBookmark,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
@@ -664,7 +665,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             )
                           : null,
                     ),
-                    title: Text(cat.title),
+                    title: Text(context.localizedCategoryTitle(cat)),
                     selected: isSelected,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -695,7 +696,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تم تغيير التصنيف ✓')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.categoryChanged)));
     }
   }
 
@@ -705,8 +706,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       await _bookmarkService.removeBookmarkById(bookmark.id);
       await _reloadAndNotify();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('تمت إزالة العلامة')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.bookmarkRemoved)));
       }
     }
     return confirmed ?? false;
@@ -716,35 +718,31 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     BuildContext context,
     VerseBookmark bookmark,
   ) async {
-    final surahName = Quran.instance.getSurahNameArabic(bookmark.surah);
-    return showDialog<bool>(
+    final surahName = context.localizedSurahName(bookmark.surah);
+    return await showDialog<bool>(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Text('حذف العلامة'),
-          content: Text(
-            'هل تريد حذف العلامة من سورة $surahName، '
-            'الآية ${_fmt(bookmark.verse)}؟',
-            style: TextStyle(
-              fontSize: 16,
-              fontFamily: FontFamily.arabicNumbersFontFamily.name,
-            ),
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.l10n.deleteBookmark),
+        content: Text(
+          ctx.l10n.deleteBookmarkConfirm(surahName, _fmt(bookmark.verse)),
+          style: TextStyle(
+            fontSize: 16,
+            fontFamily: FontFamily.arabicNumbersFontFamily.name,
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(ctx).colorScheme.error,
-              ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('حذف'),
-            ),
-          ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.l10n.delete),
+          ),
+        ],
       ),
     );
   }
@@ -759,14 +757,17 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   }
 
   String _formatDate(DateTime date) {
+    final l10n = context.l10n;
     final now = DateTime.now();
     final diff = now.difference(date);
 
-    if (diff.inMinutes < 1) return 'الآن';
-    if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
-    if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
-    if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
-    if (diff.inDays < 30) return 'منذ ${(diff.inDays / 7).floor()} أسبوع';
+    if (diff.inMinutes < 1) return l10n.bookmarkNow;
+    if (diff.inMinutes < 60) return l10n.bookmarkMinutesAgo(diff.inMinutes);
+    if (diff.inHours < 24) return l10n.bookmarkHoursAgo(diff.inHours);
+    if (diff.inDays < 7) return l10n.bookmarkDaysAgo(diff.inDays);
+    if (diff.inDays < 30) {
+      return l10n.bookmarkWeeksAgo((diff.inDays / 7).floor());
+    }
 
     return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
   }

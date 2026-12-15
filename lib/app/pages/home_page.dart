@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/pages/notes_screen.dart';
 import 'package:my_quran/app/widgets/overlay.dart';
 
@@ -193,7 +194,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
         _stopAutoScroll();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('وصلت إلى نهاية المصحف')),
+            SnackBar(content: Text(context.l10n.reachedEndOfQuran)),
           );
         }
         break;
@@ -215,22 +216,19 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('التمرير التلقائي'),
-        content: const Text(
-          'يعمل التمرير التلقائي في وضع القراءة العمودي فقط. '
-          'هل تريد التبديل الآن؟',
-        ),
+        title: Text(ctx.l10n.autoScroll),
+        content: Text(ctx.l10n.autoScrollVerticalOnlyMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               widget.settingsController.isHorizontalScrolling = false;
             },
-            child: const Text('التبديل إلى العمودي'),
+            child: Text(ctx.l10n.switchToVertical),
           ),
         ],
       ),
@@ -244,8 +242,11 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('تم إيقاف التمرير التلقائي'),
-        action: SnackBarAction(label: 'استئناف', onPressed: _startAutoScroll),
+        content: Text(context.l10n.autoScrollStopped),
+        action: SnackBarAction(
+          label: context.l10n.resume,
+          onPressed: _startAutoScroll,
+        ),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -425,41 +426,36 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void _showThemePicker(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'المظهر',
-                  style: Theme.of(ctx).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                ListenableBuilder(
-                  listenable: widget.settingsController,
-                  builder: (context, _) {
-                    return ThemeTilesPicker(
-                      selected: widget.settingsController.appTheme,
-                      onChanged: (theme) {
-                        widget.settingsController.appTheme = theme;
-                        Navigator.pop(ctx);
-                      },
-                      supportsDynamic:
-                          widget.settingsController.supportsDynamicColor,
-                      deviceLightScheme:
-                          widget.settingsController.deviceLightScheme,
-                    );
-                  },
-                ),
-              ],
-            ),
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                ctx.l10n.appearance,
+                style: Theme.of(ctx).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              ListenableBuilder(
+                listenable: widget.settingsController,
+                builder: (context, _) {
+                  return ThemeTilesPicker(
+                    selected: widget.settingsController.appTheme,
+                    onChanged: (theme) {
+                      widget.settingsController.appTheme = theme;
+                      Navigator.pop(ctx);
+                    },
+                    supportsDynamic:
+                        widget.settingsController.supportsDynamicColor,
+                    deviceLightScheme:
+                        widget.settingsController.deviceLightScheme,
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -670,10 +666,10 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                     return IconButton(
                       tooltip: isHorizontal
-                          ? 'التمرير التلقائي (يتطلب الوضع العمودي)'
+                          ? context.l10n.autoScrollRequiresVerticalTooltip
                           : isScrolling
-                          ? 'إيقاف — اضغط مطولاً لتغيير السرعة'
-                          : 'بدء التمرير التلقائي — اضغط مطولاً لتغيير السرعة',
+                          ? context.l10n.autoScrollStopTooltip
+                          : context.l10n.autoScrollStartTooltip,
                       onLongPress: isHorizontal
                           ? () => _showAutoScrollRequiresVerticalDialog(context)
                           : openSpeedSheet,
@@ -967,7 +963,7 @@ class _QuranPageWidgetState extends State<QuranPageWidget> {
               number: verseNumber,
               text:
                   Quran.instance.tryGetVerse(surah, verseNumber) ??
-                  '(الآية غير متوفرة في هذه الرواية)',
+                  context.l10n.verseNotAvailableInRiwaya,
             ),
           ),
         ),
@@ -1085,6 +1081,10 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // In English the header texts are Latin; the bundled Arabic fonts have
+    // no Latin glyphs, so inherit the theme font instead of falling back.
+    final isEnglish = context.isEnglishLocale;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 24, top: 4),
@@ -1096,30 +1096,33 @@ class _SurahHeader extends StatelessWidget {
         style: TextStyle(
           color: context.colorScheme.onSurface,
           fontWeight: FontWeight.w600,
-          fontFamily: FontFamily.arabicNumbersFontFamily.name,
+          fontFamily: isEnglish
+              ? null
+              : FontFamily.arabicNumbersFontFamily.name,
           letterSpacing: 0,
           fontSize: fontSize - 6,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Flexible(
               child: Wrap(
                 spacing: 5,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('ترتيبها'),
+                  Text(l10n.surahOrderLabel),
                   Text('(${formatNumber(surah.surahNumber, numeralStyle)})'),
                 ],
               ),
             ),
             Text(
-              'سورة ${Quran.instance.getSurahNameArabic(surah.surahNumber)}',
+              l10n.surahNamed(context.localizedSurahName(surah.surahNumber)),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: fontSize,
                 height: 1.2,
-                fontFamily: fontFamily.name,
+                fontFamily: isEnglish ? null : fontFamily.name,
                 color: context.colorScheme.primary,
               ),
             ),
@@ -1128,7 +1131,7 @@ class _SurahHeader extends StatelessWidget {
                 spacing: 5,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('آياتها'),
+                  Text(l10n.surahVersesLabel),
                   Text(
                     '(${formatNumber(Quran.instance.getVerseCount(surah.surahNumber), numeralStyle)})',
                   ),
@@ -1164,6 +1167,8 @@ class _Basmala extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 24),
       child: Text(
         text,
+        // Qur'an text is always RTL, whatever the UI locale direction is.
+        textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
         style: TextStyle(
           color: context.colorScheme.onSurface,

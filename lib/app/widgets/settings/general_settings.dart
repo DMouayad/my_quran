@@ -7,6 +7,7 @@ class GeneralSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hizbHidden = settingsController.hizbDisplay.isHidden;
     final isWarsh = settingsController.fontFamily == FontFamily.warsh;
 
@@ -14,24 +15,42 @@ class GeneralSettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'الرواية',
+          title: l10n.language,
           children: [
             _SegmentedRow(
-              label: 'اختيار الرواية',
+              label: l10n.chooseLanguage,
+              icon: Icons.language,
+              child: SegmentedButton<String>(
+                style: _segmentStyle(context.colorScheme),
+                segments: const [
+                  // Autonyms: intentionally not translated, so the picker
+                  // stays usable whichever language is currently active.
+                  ButtonSegment(value: 'ar', label: Text('العربية')),
+                  ButtonSegment(value: 'en', label: Text('English')),
+                ],
+                selected: {settingsController.language},
+                onSelectionChanged: (selected) =>
+                    settingsController.language = selected.first,
+              ),
+            ),
+          ],
+        ),
+        SettingsGroup(
+          title: l10n.riwaya,
+          children: [
+            _SegmentedRow(
+              label: l10n.chooseRiwaya,
               icon: Icons.record_voice_over_outlined,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SegmentedButton<bool>(
                     segments: [
-                      const ButtonSegment(
-                        value: false,
-                        label: Text('حفص عن عاصم'),
-                      ),
+                      ButtonSegment(value: false, label: Text(l10n.hafsAnAsim)),
                       ButtonSegment(
                         value: true,
                         label: Text(
-                          'ورش عن نافع',
+                          l10n.warshAnNafi,
                           style: TextStyle(fontFamily: FontFamily.warsh.name),
                         ),
                       ),
@@ -56,31 +75,31 @@ class GeneralSettings extends StatelessWidget {
           ],
         ),
         SettingsGroup(
-          title: 'طريقة القراءة',
+          title: l10n.readingMethod,
           children: [
             _ToggleRow(
               icon: Icons.swipe,
-              title: 'وضع الكتاب',
-              subtitle: 'تقليب الصفحات بالسحب يميناً ويساراً',
+              title: l10n.bookMode,
+              subtitle: l10n.bookModeSubtitle,
               value: settingsController.isHorizontalScrolling,
               onChanged: (v) => settingsController.isHorizontalScrolling = v,
             ),
             _ToggleRow(
               icon: Icons.lightbulb_outline,
-              title: 'إبقاء الشاشة مضاءة',
-              subtitle: 'منع انطفاء الشاشة أثناء القراءة',
+              title: l10n.keepScreenOn,
+              subtitle: l10n.keepScreenOnSubtitle,
               value: settingsController.keepScreenOn,
               onChanged: (_) => settingsController.toggleKeepScreenOn(),
             ),
           ],
         ),
         SettingsGroup(
-          title: 'الشريط المُثبت',
+          title: l10n.pinnedBar,
           children: [
             _ToggleRow(
               icon: Icons.numbers_outlined,
-              title: 'عرض رقم الحزب',
-              subtitle: 'يظهر رقم الحزب بدلاً من رقم الجزء في الشريط المُثبت',
+              title: l10n.showHizbNumber,
+              subtitle: l10n.showHizbNumberSubtitle,
               value: !hizbHidden,
               onChanged: (displayed) =>
                   settingsController.hizbDisplay = displayed
@@ -90,8 +109,8 @@ class GeneralSettings extends StatelessWidget {
             _ToggleRow(
               enabled: !hizbHidden,
               icon: Icons.hide_source,
-              title: 'إخفاء رقم الربع',
-              subtitle: 'إظهار رقم الحزب فقط دون تقسيمه إلى أرباع',
+              title: l10n.hideQuarterNumber,
+              subtitle: l10n.hideQuarterNumberSubtitle,
               value: !settingsController.hizbDisplay.withQuarter,
               onChanged: (hidden) => settingsController.hizbDisplay = hidden
                   ? HizbDisplay.replaceJuz
@@ -100,10 +119,10 @@ class GeneralSettings extends StatelessWidget {
           ],
         ),
         SettingsGroup(
-          title: 'الأرقام',
+          title: l10n.numerals,
           children: [
             _SegmentedRow(
-              label: 'نوع الأرقام',
+              label: l10n.numeralType,
               icon: Icons.numbers_outlined,
               child: SegmentedButton<NumeralStyle>(
                 style: _segmentStyle(context.colorScheme),
@@ -125,23 +144,24 @@ class GeneralSettings extends StatelessWidget {
           ],
         ),
         SettingsGroup(
-          title: 'التمرير التلقائي',
+          title: l10n.autoScroll,
           children: [
             ListenableBuilder(
               listenable: settingsController,
               builder: (context, _) {
                 final isHorizontal = settingsController.isHorizontalScrolling;
                 final isScrolling = settingsController.autoScrollEnabled;
+                final l10n = context.l10n;
                 return _ToggleRow(
                   icon: isScrolling
                       ? Icons.pause_circle_filled_outlined
                       : Icons.keyboard_double_arrow_down_outlined,
-                  title: 'التمرير التلقائي',
+                  title: l10n.autoScroll,
                   subtitle: isHorizontal
-                      ? 'يتطلب الوضع العمودي'
+                      ? l10n.autoScrollRequiresVerticalMode
                       : isScrolling
-                      ? 'قيد التشغيل — اضغط لإيقاف'
-                      : 'متوقف — اضغط للبدء',
+                      ? l10n.autoScrollRunningTapToStop
+                      : l10n.autoScrollStoppedTapToStart,
                   value: isScrolling && !isHorizontal,
                   enabled: !isHorizontal,
                   onChanged: (_) {
@@ -156,9 +176,9 @@ class GeneralSettings extends StatelessWidget {
                 final interval = settingsController.autoScrollIntervalMs;
                 final ppm = (60000 / interval).round().clamp(1, 12);
                 return _StepperRow(
-                  label: 'السرعة',
+                  label: context.l10n.speed,
                   icon: Icons.speed_outlined,
-                  value: '$ppm ص/د',
+                  value: context.l10n.pagesPerMinute(ppm),
                   isDefault: ppm == 4,
                   onReset: () =>
                       settingsController.autoScrollIntervalMs = 15000,

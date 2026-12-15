@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/edit_note_dialog.dart';
-import 'package:my_quran/quran/quran.dart';
 
 enum NotesSort { updatedDesc, updatedAsc, createdDesc, createdAsc }
 
@@ -111,11 +111,12 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   String _sortLabel(NotesSort s) {
+    final l10n = context.l10n;
     return switch (s) {
-      NotesSort.updatedDesc => 'آخر تعديل (الأحدث)',
-      NotesSort.updatedAsc => 'آخر تعديل (الأقدم)',
-      NotesSort.createdDesc => 'تاريخ الإنشاء (الأحدث)',
-      NotesSort.createdAsc => 'تاريخ الإنشاء (الأقدم)',
+      NotesSort.updatedDesc => l10n.notesSortUpdatedDesc,
+      NotesSort.updatedAsc => l10n.notesSortUpdatedAsc,
+      NotesSort.createdDesc => l10n.notesSortCreatedDesc,
+      NotesSort.createdAsc => l10n.notesSortCreatedAsc,
     };
   }
 
@@ -139,104 +140,108 @@ class _NotesScreenState extends State<NotesScreen> {
   Widget build(BuildContext context) {
     final items = _filtered;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('الملاحظات'),
-          actions: [
-            PopupMenuButton<NotesSort>(
-              tooltip: 'الترتيب',
-              initialValue: _sort,
-              onSelected: (v) => setState(() => _sort = v),
-              itemBuilder: (_) => NotesSort.values
-                  .map(
-                    (s) => PopupMenuItem(value: s, child: Text(_sortLabel(s))),
-                  )
-                  .toList(),
-              icon: const Icon(Icons.sort),
-            ),
-          ],
-        ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.l10n.notes),
+        actions: [
+          PopupMenuButton<NotesSort>(
+            tooltip: context.l10n.sort,
+            initialValue: _sort,
+            onSelected: (v) => setState(() => _sort = v),
+            itemBuilder: (_) => NotesSort.values
+                .map((s) => PopupMenuItem(value: s, child: Text(_sortLabel(s))))
+                .toList(),
+            icon: const Icon(Icons.sort),
+          ),
+        ],
+      ),
 
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    child: TextField(
-                      controller: _searchController,
-                      decoration: _inputDecoration(
-                        prefixIconData: Icons.search,
-                        hintText: 'ابحث داخل الملاحظات...',
-                      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: _inputDecoration(
+                      prefixIconData: Icons.search,
+                      hintText: context.l10n.searchInNotesHint,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: DropdownButtonFormField<int?>(
-                      initialValue: _surahFilter,
-                      decoration: _inputDecoration(labelText: 'تصفية بالسورة'),
-                      items: [
-                        const DropdownMenuItem<int?>(child: Text('كل السور')),
-                        for (int s = 1; s <= 114; s++)
-                          DropdownMenuItem<int?>(
-                            value: s,
-                            child: Text(
-                              'سورة ${Quran.instance.getSurahNameArabic(s)}',
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: DropdownButtonFormField<int?>(
+                    initialValue: _surahFilter,
+                    decoration: _inputDecoration(
+                      labelText: context.l10n.filterBySurah,
+                    ),
+                    items: [
+                      DropdownMenuItem<int?>(
+                        child: Text(context.l10n.allSurahs),
+                      ),
+                      for (int s = 1; s <= 114; s++)
+                        DropdownMenuItem<int?>(
+                          value: s,
+                          child: Text(
+                            context.l10n.surahNamed(
+                              context.localizedSurahName(s),
                             ),
                           ),
-                      ],
-                      onChanged: (v) => setState(() => _surahFilter = v),
-                    ),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _surahFilter = v),
                   ),
-                  if (_surahFilter != null)
-                    TextButton.icon(
-                      onPressed: () => setState(() {
-                        _surahFilter = null;
-                      }),
-                      icon: const Icon(Icons.filter_list_off_outlined),
-                      label: const Text('إلغاء التصفية'),
-                    ),
-                  Expanded(
-                    child: items.isEmpty
-                        ? const Center(child: Text('لا توجد ملاحظات'))
-                        : ListView.separated(
-                            padding: const EdgeInsets.all(12),
-                            itemCount: items.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (context, i) {
-                              final n = items[i];
-                              final surahName = Quran.instance
-                                  .getSurahNameArabic(n.surah);
-                              final verseLabel = formatNumber(
-                                n.verse,
-                                widget.numeralStyle,
-                              );
+                ),
+                if (_surahFilter != null)
+                  TextButton.icon(
+                    onPressed: () => setState(() {
+                      _surahFilter = null;
+                    }),
+                    icon: const Icon(Icons.filter_list_off_outlined),
+                    label: Text(context.l10n.clearFilter),
+                  ),
+                Expanded(
+                  child: items.isEmpty
+                      ? Center(child: Text(context.l10n.noNotes))
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, i) {
+                            final n = items[i];
+                            final surahName = context.localizedSurahName(
+                              n.surah,
+                            );
+                            final verseLabel = formatNumber(
+                              n.verse,
+                              widget.numeralStyle,
+                            );
 
-                              return Card(
-                                elevation: 0,
-                                child: ListTile(
-                                  title: Text(
-                                    n.text,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text(
-                                    'سورة $surahName • الآية $verseLabel',
-                                  ),
-                                  trailing: const Icon(Icons.chevron_right),
-                                  onTap: () => _edit(n),
+                            return Card(
+                              elevation: 0,
+                              child: ListTile(
+                                title: Text(
+                                  n.text,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-      ),
+                                subtitle: Text(
+                                  context.l10n.noteSurahVerseLine(
+                                    surahName,
+                                    verseLabel,
+                                  ),
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => _edit(n),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
     );
   }
 }

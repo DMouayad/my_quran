@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:my_quran/app/font_size_controller.dart';
+import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/backup_service.dart';
 import 'package:my_quran/app/settings_controller.dart';
@@ -33,11 +34,14 @@ class SettingsScreen extends StatelessWidget {
     if (section == SettingSection.backup) const BackupSettings(),
   ];
 
-  String _sectionTitle(SettingSection s) => switch (s) {
-    SettingSection.general => 'عام',
-    SettingSection.appearance => 'المظهر',
-    SettingSection.backup => 'النسخ الاحتياطي',
-  };
+  String _sectionTitle(BuildContext context, SettingSection s) {
+    final l10n = context.l10n;
+    return switch (s) {
+      SettingSection.general => l10n.sectionGeneral,
+      SettingSection.appearance => l10n.appearance,
+      SettingSection.backup => l10n.sectionBackup,
+    };
+  }
 
   Widget _header(BuildContext context, SettingSection section) {
     return Padding(
@@ -46,7 +50,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              _sectionTitle(section),
+              _sectionTitle(context, section),
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
@@ -304,7 +308,7 @@ void _switchDataset(
     final switched = await settingsController.switchDataset(next);
     if (switched == false && context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تعذر تحميل الرواية')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.riwayaLoadFailed)));
     }
   }());
 }
@@ -334,27 +338,35 @@ class SettingsNavigator extends StatelessWidget {
   final SettingsController controller;
   final bool compact;
 
-  static const Map<SettingSection, ({String label, IconData icon})> _meta = {
-    SettingSection.general: (label: 'عام', icon: Icons.tune),
-    SettingSection.appearance: (label: 'المظهر', icon: Icons.palette_outlined),
-    SettingSection.backup: (
-      label: 'النسخ الاحتياطي',
-      icon: Icons.backup_outlined,
-    ),
+  static IconData _iconFor(SettingSection s) => switch (s) {
+    SettingSection.general => Icons.tune,
+    SettingSection.appearance => Icons.palette_outlined,
+    SettingSection.backup => Icons.backup_outlined,
   };
+
+  static String _labelFor(BuildContext context, SettingSection s) {
+    final l10n = context.l10n;
+    return switch (s) {
+      SettingSection.general => l10n.sectionGeneral,
+      SettingSection.appearance => l10n.appearance,
+      SettingSection.backup => l10n.sectionBackup,
+    };
+  }
 
   @override
   Widget build(BuildContext context) =>
-      compact ? _buildMobileLayout() : _buildDesktopLayout(context);
+      compact ? _buildMobileLayout(context) : _buildDesktopLayout(context);
 
-  NavigationBar _buildMobileLayout() {
+  NavigationBar _buildMobileLayout(BuildContext context) {
     return NavigationBar(
       selectedIndex: SettingSection.values.indexOf(controller.section),
       onDestinationSelected: (index) =>
           controller.section = SettingSection.values[index],
       destinations: SettingSection.values.map((s) {
-        final m = _meta[s]!;
-        return NavigationDestination(icon: Icon(m.icon), label: m.label);
+        return NavigationDestination(
+          icon: Icon(_iconFor(s)),
+          label: _labelFor(context, s),
+        );
       }).toList(),
     );
   }
@@ -377,8 +389,8 @@ class SettingsNavigator extends StatelessWidget {
       destinations: [
         for (final s in SettingSection.values)
           NavigationRailDestination(
-            icon: Icon(_meta[s]!.icon),
-            label: Text(_meta[s]!.label),
+            icon: Icon(_iconFor(s)),
+            label: Text(_labelFor(context, s)),
           ),
       ],
     );
@@ -487,7 +499,7 @@ class _StepperRow extends StatelessWidget {
             IconButton(
               onPressed: onReset,
               icon: const Icon(Icons.restore, size: 18),
-              tooltip: 'الافتراضي',
+              tooltip: context.l10n.defaultTooltip,
               visualDensity: VisualDensity.compact,
               color: scheme.primary,
             ),
