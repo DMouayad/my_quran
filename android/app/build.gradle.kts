@@ -1,13 +1,10 @@
 import java.util.Properties
 import java.io.FileInputStream
 
-import com.android.build.gradle.api.ApplicationVariant
-import com.android.build.gradle.api.BaseVariantOutput
-import com.android.build.gradle.internal.api.ApkVariantOutputImpl
+import com.android.build.api.variant.FilterConfiguration
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -20,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.dmouayad.my_quran"
-    compileSdkVersion = "android-36"
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = "29.0.14206865"
 
     compileOptions {
@@ -28,17 +25,13 @@ android {
             targetCompatibility = JavaVersion.VERSION_17
         }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.dmouayad.my_quran"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = 36
+        targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -65,47 +58,53 @@ android {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
-
-    applicationVariants.all(ApplicationVariantAction())
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
 
 flutter {
     source = "../.."
 }
 
-class ApplicationVariantAction : Action<ApplicationVariant> {
-    override fun execute(variant: ApplicationVariant) {
-        variant.outputs.all(VariantOutputAction(variant))
-    }
-
-    class VariantOutputAction(private val variant: ApplicationVariant) : Action<BaseVariantOutput> {
-        override fun execute(output: BaseVariantOutput) {
-
-            if (output is ApkVariantOutputImpl) {
-                val abi =
-                    output.getFilter(com.android.build.api.variant.FilterConfiguration.FilterType.ABI.name)
-                val abiVersionCode =
-                    when (abi) {
-                        "x86_64" -> 1
-                        "armeabi-v7a" -> 2
-                        "arm64-v8a" -> 3
-                        else -> 0
-                    }
-                val versionCode = variant.versionCode * 10 + abiVersionCode
-                output.versionCodeOverride = versionCode
-
-                val flavor = variant.flavorName
-                val builtType = variant.buildType.name
-                val versionName = variant.versionName
-                val architecture = abi ?: "universal"
-
-                output.outputFileName =
-                    "MyQuran-v${versionName}-${architecture}-${versionCode}-${builtType}.apk"
+// Per-ABI version codes and output names (new androidComponents variant
+// API; the legacy ApplicationVariant API was removed in AGP 9).
+//
+// versionCode scheme: base * 10 + abiCode (x86_64=1, armeabi-v7a=2,
+// arm64-v8a=3) — this is what the release workflow's file names,
+// fastlane/metadata changelogs (<code>.txt) and F-Droid mapping expect.
+// Registered after the Flutter plugin's own onVariants callback, so this
+// overrides the ABI * 1000 + base codes Flutter 3.50 would otherwise set
+// for --split-per-abi builds.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val abiVersionCode = when (abi) {
+                "x86_64" -> 1
+                "armeabi-v7a" -> 2
+                "arm64-v8a" -> 3
+                else -> 0
             }
+            // No flavors/product-flavor version codes in this app, so the
+            // base code/name are the pubspec ones Flutter exposes.
+            val versionCode = flutter.versionCode * 10 + abiVersionCode
+            output.versionCode.set(versionCode)
+            output.outputFileName.set(
+                "MyQuran-v${flutter.versionName}" +
+                    "-${abi ?: "universal"}-$versionCode-${variant.buildType}.apk"
+            )
         }
     }
 }
