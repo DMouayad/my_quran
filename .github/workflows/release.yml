@@ -98,7 +98,9 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          # AGP 9.3's bundled lint calls Java 21 APIs (List.removeLast) and
+          # crashes on JDK 17 during lintVital analysis of plugin modules.
+          java-version: "21"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
