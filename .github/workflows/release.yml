@@ -115,6 +115,31 @@ jobs:
         shell: bash
         run: flutter pub get --enforce-lockfile
 
+      - name: Strip jni native build ID
+        shell: bash
+        run: |
+          # libdartjni.so (from the `jni` package) embeds a GNU build ID that
+          # the linker derives from the inputs, so two otherwise identical
+          # builds can differ. That breaks F-Droid / IzzyOnDroid
+          # reproducible-build verification. Ask the linker not to emit one.
+          # Must run after `flutter pub get` (which populates PUB_CACHE) and
+          # before `flutter build`.
+          PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
+          shopt -s nullglob
+          cmake_lists=("$PUB_CACHE"/hosted/*/jni-*/src/CMakeLists.txt)
+          if [ ${#cmake_lists[@]} -eq 0 ]; then
+            echo "No jni package found in $PUB_CACHE; nothing to patch."
+            exit 0
+          fi
+          for f in "${cmake_lists[@]}"; do
+            echo "Patching $f"
+            sed -i -e 's/-Wl,/-Wl,--build-id=none,/' "$f"
+            grep -q -- '--build-id=none' "$f" || {
+              echo "::error::Failed to patch $f"
+              exit 1
+            }
+          done
+
       - name: Decode keystore
         shell: bash
         run: |
@@ -297,6 +322,9 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ needs.get-version-info.outputs.release_tag }}
+          # Allow re-publishing an existing release (e.g. after a tag is moved
+          # to include a build fix); existing assets are replaced.
+          allowUpdates: true
           prerelease: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.prerelease == true }}
           draft: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.draft == true }}
           bodyFile: fastlane/metadata/android/en-US/changelogs/${{ needs.get-version-info.outputs.version_code_arm64 }}.txt
