@@ -578,7 +578,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get whatsNew => 'What\'\'s new?';
+  String get whatsNew => 'What\'s new?';
 
   @override
   String get currentVersion => 'Current';

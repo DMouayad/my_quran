@@ -198,10 +198,10 @@ class _QuranNavigationBottomSheetState
     final l10n = context.l10n;
 
     return DefaultTextStyle(
-      // English surah names have no glyphs in the Hafs font; inherit the
+      // Latin surah names have no glyphs in the Hafs font; inherit the
       // theme font for them instead of falling back per-glyph.
       style: TextStyle(
-        fontFamily: context.isEnglishLocale ? null : FontFamily.hafs.name,
+        fontFamily: context.isLatinLocale ? null : FontFamily.hafs.name,
       ),
       child: SafeArea(
         child: Container(

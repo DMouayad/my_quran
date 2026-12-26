@@ -15,37 +15,32 @@ typedef CapturedStrings = ({
   String surahName,
   String builtinCategory,
   String renamedCategory,
-  bool isEnglish,
+  bool isLatin,
 });
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ARB files', () {
-    test('ar and en translate exactly the same keys', () {
-      final ar = jsonDecode(
-        File('lib/l10n/app_ar.arb').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      final en = jsonDecode(
-        File('lib/l10n/app_en.arb').readAsStringSync(),
-      ) as Map<String, dynamic>;
+    Map<String, dynamic> readArb(String language) =>
+        jsonDecode(File('lib/l10n/app_$language.arb').readAsStringSync())
+            as Map<String, dynamic>;
 
-      Set<String> messageKeys(Map<String, dynamic> arb) =>
-          arb.keys.where((k) => !k.startsWith('@')).toSet();
+    for (final language in ['en', 'fr']) {
+      test('ar and $language translate exactly the same keys', () {
+        Set<String> messageKeys(Map<String, dynamic> arb) =>
+            arb.keys.where((k) => !k.startsWith('@')).toSet();
 
-      expect(messageKeys(en), messageKeys(ar));
-    });
+        expect(messageKeys(readArb(language)), messageKeys(readArb('ar')));
+      });
 
-    test('no English message is empty', () {
-      final en = jsonDecode(
-        File('lib/l10n/app_en.arb').readAsStringSync(),
-      ) as Map<String, dynamic>;
-
-      for (final entry in en.entries) {
-        if (entry.key.startsWith('@')) continue;
-        expect(entry.value, isNotEmpty, reason: entry.key);
-      }
-    });
+      test('no $language message is empty', () {
+        for (final entry in readArb(language).entries) {
+          if (entry.key.startsWith('@')) continue;
+          expect(entry.value, isNotEmpty, reason: entry.key);
+        }
+      });
+    }
   });
 
   void useInMemoryPrefs(Map<String, Object> data) {
@@ -65,7 +60,7 @@ void main() {
     test(
       'unsupported saved values fall back to a supported language',
       () async {
-        useInMemoryPrefs({'language': 'fr'});
+        useInMemoryPrefs({'language': 'de'});
         final loaded = await SettingsService().loadLanguage();
         expect(SettingsService.supportedLanguages, contains(loaded));
       },
@@ -82,7 +77,7 @@ void main() {
       expect(controller.locale.languageCode, 'ar');
       expect(controller.isEnglish, isFalse);
 
-      controller.language = 'fr';
+      controller.language = 'de';
       expect(controller.language, 'ar');
 
       controller.language = 'en';
@@ -122,7 +117,7 @@ void main() {
                     color: Colors.green,
                   ),
                 ),
-                isEnglish: context.isEnglishLocale,
+                isLatin: context.isLatinLocale,
               );
               return const SizedBox.shrink();
             },
@@ -143,7 +138,19 @@ void main() {
       expect(captured.builtinCategory, 'General');
       // A renamed built-in category keeps the user's own title.
       expect(captured.renamedCategory, 'My renamed category');
-      expect(captured.isEnglish, isTrue);
+      expect(captured.isLatin, isTrue);
+    });
+
+    testWidgets('French locale localizes strings and transliterates surahs', (
+      tester,
+    ) async {
+      final captured = await capture(tester, const Locale('fr'));
+
+      expect(captured.cancel, 'Annuler');
+      expect(captured.surahName, 'Al Fatiha');
+      expect(captured.builtinCategory, 'Général');
+      expect(captured.renamedCategory, 'My renamed category');
+      expect(captured.isLatin, isTrue);
     });
 
     testWidgets('Arabic locale keeps the original strings', (tester) async {
@@ -153,7 +160,7 @@ void main() {
       expect(captured.surahName, 'الفاتحة');
       expect(captured.builtinCategory, 'عام');
       expect(captured.renamedCategory, 'My renamed category');
-      expect(captured.isEnglish, isFalse);
+      expect(captured.isLatin, isFalse);
     });
   });
 }

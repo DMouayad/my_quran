@@ -183,7 +183,7 @@
   "backupImportSuccess": "✅ Import successful",
   "backupImportFailed": "❌ Import failed: {error}",
 
-  "whatsNew": "What''s new?",
+  "whatsNew": "What's new?",
   "currentVersion": "Current",
   "gotItThanks": "Got it, thanks",
   "whatsNewFixes": "Fixes",

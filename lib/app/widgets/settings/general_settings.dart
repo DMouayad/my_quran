@@ -22,11 +22,15 @@ class GeneralSettings extends StatelessWidget {
               icon: Icons.language,
               child: SegmentedButton<String>(
                 style: _segmentStyle(context.colorScheme),
+                // The check mark would leave no room for three names on a
+                // narrow phone.
+                showSelectedIcon: false,
                 segments: const [
                   // Autonyms: intentionally not translated, so the picker
                   // stays usable whichever language is currently active.
                   ButtonSegment(value: 'ar', label: Text('العربية')),
                   ButtonSegment(value: 'en', label: Text('English')),
+                  ButtonSegment(value: 'fr', label: Text('Français')),
                 ],
                 selected: {settingsController.language},
                 onSelectionChanged: (selected) =>

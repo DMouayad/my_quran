@@ -1082,9 +1082,9 @@ class _SurahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // In English the header texts are Latin; the bundled Arabic fonts have
+    // Outside Arabic the header texts are Latin; the bundled Arabic fonts have
     // no Latin glyphs, so inherit the theme font instead of falling back.
-    final isEnglish = context.isEnglishLocale;
+    final isLatin = context.isLatinLocale;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 24, top: 4),
@@ -1096,9 +1096,7 @@ class _SurahHeader extends StatelessWidget {
         style: TextStyle(
           color: context.colorScheme.onSurface,
           fontWeight: FontWeight.w600,
-          fontFamily: isEnglish
-              ? null
-              : FontFamily.arabicNumbersFontFamily.name,
+          fontFamily: isLatin ? null : FontFamily.arabicNumbersFontFamily.name,
           letterSpacing: 0,
           fontSize: fontSize - 6,
         ),
@@ -1122,7 +1120,7 @@ class _SurahHeader extends StatelessWidget {
               style: TextStyle(
                 fontSize: fontSize,
                 height: 1.2,
-                fontFamily: isEnglish ? null : fontFamily.name,
+                fontFamily: isLatin ? null : fontFamily.name,
                 color: context.colorScheme.primary,
               ),
             ),

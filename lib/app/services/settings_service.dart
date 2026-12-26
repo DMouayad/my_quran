@@ -16,24 +16,23 @@ class SettingsService {
   static const String _languageKey = 'language';
 
   /// Language codes the UI is localized for (`ar` template, `en`).
-  static const Set<String> supportedLanguages = {'ar', 'en'};
+  static const Set<String> supportedLanguages = {'ar', 'en', 'fr'};
 
   Future<void> setLanguage(String language) async {
     if (!supportedLanguages.contains(language)) return;
     await _prefs.setString(_languageKey, language);
   }
 
-  /// App language (`ar`/`en`). First run (nothing saved yet) follows the
-  /// device locale — English devices get English, everything else Arabic —
+  /// App language (`ar`/`en`/`fr`). First run (nothing saved yet) follows the
+  /// device locale when it is supported, and is Arabic otherwise —
   /// and the computed default is persisted so it stays stable afterwards.
   /// An explicit choice in Settings always wins.
   Future<String> loadLanguage() async {
     final saved = await _prefs.getString(_languageKey);
     if (saved != null && supportedLanguages.contains(saved)) return saved;
 
-    final language = PlatformDispatcher.instance.locale.languageCode == 'en'
-        ? 'en'
-        : 'ar';
+    final device = PlatformDispatcher.instance.locale.languageCode;
+    final language = supportedLanguages.contains(device) ? device : 'ar';
     unawaited(setLanguage(language)); // persist first-run default
     return language;
   }
@@ -207,7 +206,9 @@ class SettingsService {
 
   NumeralStyle _defaultNumeralStyleForDevice() {
     final locale = PlatformDispatcher.instance.locale;
-    if (locale.languageCode == 'en') return NumeralStyle.western;
+    if (const {'en', 'fr'}.contains(locale.languageCode)) {
+      return NumeralStyle.western;
+    }
     const westernDigitRegions = {'DZ', 'MA', 'TN'};
     if (westernDigitRegions.contains(locale.countryCode)) {
       return NumeralStyle.western;

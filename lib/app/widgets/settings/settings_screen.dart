@@ -606,11 +606,13 @@ class _SegmentedRow extends StatelessWidget {
             spacing: 14,
             children: [
               Icon(icon, size: 22, color: colorScheme.onSurfaceVariant),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
