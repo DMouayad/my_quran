@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show FontWeight, PlatformDispatcher;
+import 'dart:ui' show FontWeight, Locale, PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:my_quran/app/models.dart';
@@ -15,7 +15,7 @@ class SettingsService {
 
   static const String _languageKey = 'language';
 
-  /// Language codes the UI is localized for (`ar` template, `en`).
+  /// Language codes the UI is localized for (`ar` template, `en`, `fr`).
   static const Set<String> supportedLanguages = {'ar', 'en', 'fr'};
 
   Future<void> setLanguage(String language) async {
@@ -31,11 +31,19 @@ class SettingsService {
     final saved = await _prefs.getString(_languageKey);
     if (saved != null && supportedLanguages.contains(saved)) return saved;
 
-    final device = PlatformDispatcher.instance.locale.languageCode;
-    final language = supportedLanguages.contains(device) ? device : 'ar';
+    final language = firstRunLanguageFor(
+      PlatformDispatcher.instance.locale.languageCode,
+    );
     unawaited(setLanguage(language)); // persist first-run default
     return language;
   }
+
+  /// First-run language for a device reporting [deviceLanguageCode]: that
+  /// language when it is supported, Arabic otherwise.
+  static String firstRunLanguageFor(String deviceLanguageCode) =>
+      supportedLanguages.contains(deviceLanguageCode)
+      ? deviceLanguageCode
+      : 'ar';
 
   Future<void> setFontFamily(FontFamily fontFamily) async {
     await _prefs.setInt('fontFamily', fontFamily.index);
@@ -183,13 +191,14 @@ class SettingsService {
     await _prefs.setString(_numeralStyleKey, value.name);
   }
 
-  /// First-run default (no saved preference): Western digits where the
-  /// device locale's region conventionally uses them — Algeria, Morocco
-  /// and Tunisia (CLDR ar-DZ/ar-MA/ar-TN default numbering system is
-  /// `latn`) — and Eastern Arabic numerals everywhere else, which is
-  /// also the historical app behaviour. The computed default is
-  /// persisted so it stays stable afterwards. An explicit user choice
-  /// in Settings always wins over this.
+  /// First-run default (no saved preference): Western digits for devices
+  /// in a supported non-Arabic language (currently English and French),
+  /// and where the device locale's region conventionally uses them —
+  /// Algeria, Morocco and Tunisia (CLDR ar-DZ/ar-MA/ar-TN default
+  /// numbering system is `latn`) — and Eastern Arabic numerals everywhere
+  /// else, which is also the historical app behaviour. The computed
+  /// default is persisted so it stays stable afterwards. An explicit user
+  /// choice in Settings always wins over this.
   Future<NumeralStyle> loadNumeralStyle() async {
     final name = await _prefs.getString(_numeralStyleKey);
     if (name != null) {
@@ -199,14 +208,20 @@ class SettingsService {
         // fall through to the device default below
       }
     }
-    final style = _defaultNumeralStyleForDevice();
+    final style = defaultNumeralStyleForLocale(
+      PlatformDispatcher.instance.locale,
+    );
     unawaited(setNumeralStyle(style)); // persist first-run default
     return style;
   }
 
-  NumeralStyle _defaultNumeralStyleForDevice() {
-    final locale = PlatformDispatcher.instance.locale;
-    if (const {'en', 'fr'}.contains(locale.languageCode)) {
+  /// First-run numeral style for a device in [locale]: Western digits for
+  /// any supported non-Arabic language, plus the Western-digit Arabic
+  /// regions, Eastern Arabic numerals otherwise. Derived from
+  /// [supportedLanguages] so a new language needs no second edit here.
+  static NumeralStyle defaultNumeralStyleForLocale(Locale locale) {
+    if (locale.languageCode != 'ar' &&
+        supportedLanguages.contains(locale.languageCode)) {
       return NumeralStyle.western;
     }
     const westernDigitRegions = {'DZ', 'MA', 'TN'};

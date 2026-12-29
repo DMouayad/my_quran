@@ -22,9 +22,14 @@ class PinnedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Outside Arabic the header texts (transliterated surah names, localized
+    // juz/hizb labels) are Latin; the bundled Arabic fonts have no Latin
+    // glyphs, so inherit the theme font instead of falling back per-glyph.
     return DefaultTextStyle(
       style: TextStyle(
-        fontFamily: FontFamily.arabicNumbersFontFamily.name,
+        fontFamily: context.isLatinLocale
+            ? null
+            : FontFamily.arabicNumbersFontFamily.name,
         color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w700,
         fontSize: 16,
