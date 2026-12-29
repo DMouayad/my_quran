@@ -16,7 +16,7 @@
   "autoScroll": "Auto-scroll",
   "autoScrollVerticalOnlyMessage": "Auto-scroll only works in vertical reading mode. Switch to vertical mode now?",
   "switchToVertical": "Switch to vertical",
-  "autoScrollStopped": "Auto-scroll stopped",
+  "autoScrollStopped": "Auto-scroll paused — tap to resume",
   "autoScrollRequiresVerticalTooltip": "Auto-scroll (requires vertical mode)",
   "autoScrollStopTooltip": "Stop — long-press to change speed",
   "autoScrollStartTooltip": "Start auto-scroll — long-press to change speed",

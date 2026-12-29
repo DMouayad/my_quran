@@ -16,7 +16,7 @@
   "autoScroll": "التمرير التلقائي",
   "autoScrollVerticalOnlyMessage": "يعمل التمرير التلقائي في وضع القراءة العمودي فقط. هل تريد التبديل الآن؟",
   "switchToVertical": "التبديل إلى العمودي",
-  "autoScrollStopped": "تم إيقاف التمرير التلقائي",
+  "autoScrollStopped": "تم إيقاف التمرير التلقائي — اضغط للمتابعة",
   "autoScrollRequiresVerticalTooltip": "التمرير التلقائي (يتطلب الوضع العمودي)",
   "autoScrollStopTooltip": "إيقاف — اضغط مطولاً لتغيير السرعة",
   "autoScrollStartTooltip": "بدء التمرير التلقائي — اضغط مطولاً لتغيير السرعة",

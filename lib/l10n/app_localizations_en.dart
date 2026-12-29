@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchToVertical => 'Switch to vertical';
 
   @override
-  String get autoScrollStopped => 'Auto-scroll stopped';
+  String get autoScrollStopped => 'Auto-scroll paused — tap to resume';
 
   @override
   String get autoScrollRequiresVerticalTooltip =>

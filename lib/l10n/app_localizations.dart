@@ -187,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoScrollStopped.
   ///
   /// In ar, this message translates to:
-  /// **'تم إيقاف التمرير التلقائي'**
+  /// **'تم إيقاف التمرير التلقائي — اضغط للمتابعة'**
   String get autoScrollStopped;
 
   /// No description provided for @autoScrollRequiresVerticalTooltip.
