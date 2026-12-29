@@ -1,0 +1,2 @@
+Added a full French interface (switch anytime in Settings > General)
+Added tap-to-resume auto-scrolling

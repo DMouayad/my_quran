@@ -3,4 +3,4 @@
 - Contains Hafs 'an Asem' and  Warsh 'an Nafi' narrations.
 - Works without internet connection.
 - Fast Search.
-- Available in Arabic and English.
+- Available in Arabic, English and French.

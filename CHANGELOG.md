@@ -1,3 +1,8 @@
+### 1.10.0
+
+- FEAT: Full French interface — switch between Arabic, English and French in Settings > General; surah names follow the UI language (thanks to @safisaf5)
+- FEAT: Resume auto-scrolling by tapping the screen
+
 ### 1.9.0
 
 - FEAT: Full English interface — switch between Arabic and English in Settings > General; surah names follow the UI language
