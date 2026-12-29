@@ -55,7 +55,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get switchToVertical => 'التبديل إلى العمودي';
 
   @override
-  String get autoScrollStopped => 'تم إيقاف التمرير التلقائي';
+  String get autoScrollStopped => 'تم إيقاف التمرير التلقائي — اضغط للمتابعة';
 
   @override
   String get autoScrollRequiresVerticalTooltip =>

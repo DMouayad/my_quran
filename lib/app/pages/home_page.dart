@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -118,16 +119,31 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
   bool get _isAutoScrolling => widget.settingsController.autoScrollEnabled;
   bool _isAutoScrollingLoopRunning = false;
 
+  /// True after auto-scroll was paused by a touch/drag/pinch, so the next
+  /// deliberate tap can resume it.
+  bool _autoScrollPausedByInteraction = false;
+
+  /// Pointer candidate for tap-to-resume; cleared on drag, hold, or multi-tap.
+  int? _resumePointer;
+  Offset? _resumePointerDownPosition;
+  Duration _resumePointerDownTime = Duration.zero;
+  int _activePointerCount = 0;
+
   void _startAutoScroll() {
     if (_isAutoScrolling) return;
     if (widget.settingsController.isHorizontalScrolling) return;
     if (!mounted) return;
+    _autoScrollPausedByInteraction = false;
+    _resumePointer = null;
     widget.settingsController.autoScrollEnabled = true;
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     unawaited(WakelockPlus.enable().catchError((_) {}));
     _runAutoScrollLoop();
   }
 
   void _stopAutoScroll() {
+    _autoScrollPausedByInteraction = false;
+    _resumePointer = null;
     if (_isAutoScrolling) {
       widget.settingsController.autoScrollEnabled = false;
     }
@@ -235,10 +251,11 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  /// Pause auto-scroll when the user interacts; resume only via the button.
+  /// Pause auto-scroll when the user interacts; a tap resumes it.
   void _pauseAutoScrollOnInteraction() {
     if (!_isAutoScrolling) return;
     _stopAutoScroll();
+    _autoScrollPausedByInteraction = true;
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -250,6 +267,49 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
         duration: const Duration(seconds: 3),
       ),
     );
+  }
+
+  // Raw pointer listeners (not a GestureDetector) so resume still triggers
+  // when a verse's own tap recognizer wins the gesture arena.
+  void _onBodyPointerDown(PointerDownEvent event) {
+    _activePointerCount++;
+    if (_isAutoScrolling) {
+      _pauseAutoScrollOnInteraction();
+      return;
+    }
+    if (!_autoScrollPausedByInteraction || _activePointerCount > 1) {
+      _resumePointer = null;
+      return;
+    }
+    _resumePointer = event.pointer;
+    _resumePointerDownPosition = event.position;
+    _resumePointerDownTime = event.timeStamp;
+  }
+
+  void _onBodyPointerMove(PointerMoveEvent event) {
+    if (event.pointer != _resumePointer) return;
+    final down = _resumePointerDownPosition;
+    if (down == null || (event.position - down).distance > kTouchSlop) {
+      _resumePointer = null;
+    }
+  }
+
+  void _onBodyPointerUp(PointerUpEvent event) {
+    if (_activePointerCount > 0) _activePointerCount--;
+    if (event.pointer != _resumePointer) return;
+    final down = _resumePointerDownPosition;
+    final downTime = _resumePointerDownTime;
+    _resumePointer = null;
+    if (down == null) return;
+    final isTap =
+        (event.position - down).distance <= kTouchSlop &&
+        event.timeStamp - downTime <= kLongPressTimeout;
+    if (isTap) _startAutoScroll();
+  }
+
+  void _onBodyPointerCancel(PointerCancelEvent event) {
+    if (_activePointerCount > 0) _activePointerCount--;
+    if (event.pointer == _resumePointer) _resumePointer = null;
   }
 
   void _onScrollingModeChanged() {
@@ -737,121 +797,131 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       body: SafeArea(
         top: _isLandscape,
-        child: GestureDetector(
-          onDoubleTap: _toggleHeader,
-          onScaleStart: (_) {
-            _baseScale = _scaleFactor;
-            _pauseAutoScrollOnInteraction();
-          },
-          onScaleUpdate: (d) => setState(
-            () => _scaleFactor = (_baseScale * d.scale).clamp(0.8, 2.5),
-          ),
-          onScaleEnd: (_) {
-            final newSize = _fontSizeController.fontSize * _scaleFactor;
-            _fontSizeController.setFontSize(newSize);
-            setState(() => _scaleFactor = 1.0);
-          },
-          onTapDown: (_) => _pauseAutoScrollOnInteraction(),
-          excludeFromSemantics: true,
-          child: Stack(
-            children: [
-              // --- The List (Bottom Layer) ---
-              if (widget.settingsController.isHorizontalScrolling)
-                Positioned.fill(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: Quran.totalPagesCount,
-                    onPageChanged: (page) => _updateReadingPosition(page + 1),
-                    itemBuilder: (context, index) {
-                      return SingleChildScrollView(
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _onBodyPointerDown,
+          onPointerMove: _onBodyPointerMove,
+          onPointerUp: _onBodyPointerUp,
+          onPointerCancel: _onBodyPointerCancel,
+          child: GestureDetector(
+            onDoubleTap: _toggleHeader,
+            onScaleStart: (_) {
+              _baseScale = _scaleFactor;
+              _pauseAutoScrollOnInteraction();
+            },
+            onScaleUpdate: (d) => setState(
+              () => _scaleFactor = (_baseScale * d.scale).clamp(0.8, 2.5),
+            ),
+            onScaleEnd: (_) {
+              final newSize = _fontSizeController.fontSize * _scaleFactor;
+              _fontSizeController.setFontSize(newSize);
+              setState(() => _scaleFactor = 1.0);
+            },
+            excludeFromSemantics: true,
+            child: Stack(
+              children: [
+                // --- The List (Bottom Layer) ---
+                if (widget.settingsController.isHorizontalScrolling)
+                  Positioned.fill(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: Quran.totalPagesCount,
+                      onPageChanged: (page) => _updateReadingPosition(page + 1),
+                      itemBuilder: (context, index) {
+                        return SingleChildScrollView(
+                          padding: EdgeInsets.only(
+                            top: totalTopHeaderHeight + 10,
+                            bottom: 20,
+                          ),
+                          child: QuranPageWidget(
+                            fontSizeController: _fontSizeController,
+                            scaleFactor: _scaleFactor,
+                            pageNumber: index + 1,
+                            highlightedVerseListenable:
+                                _highlightedVerseNotifier,
+                            highlightedBlockKey: _highlightedBlockKey,
+                            settingsController: widget.settingsController,
+                            onVerseTap: _onVerseTapped,
+                            bookmarkRevision: bookmarkRevision,
+                            onBookmarkChanged: () => bookmarkRevision.value++,
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                else
+                  Positioned.fill(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        if (notification is ScrollStartNotification &&
+                            notification.dragDetails != null) {
+                          _pauseAutoScrollOnInteraction();
+                        }
+                        return false;
+                      },
+                      child: ScrollablePositionedList.builder(
+                        itemCount: Quran.totalPagesCount,
+                        itemScrollController: _itemScrollController,
+                        itemPositionsListener: _itemPositionsListener,
+                        scrollOffsetController: _scrollOffsetController,
+                        initialScrollIndex:
+                            (widget.initialPosition?.pageNumber ?? 1) - 1,
                         padding: EdgeInsets.only(
                           top: totalTopHeaderHeight + 10,
-                          bottom: 20,
                         ),
-                        child: QuranPageWidget(
-                          fontSizeController: _fontSizeController,
-                          scaleFactor: _scaleFactor,
-                          pageNumber: index + 1,
-                          highlightedVerseListenable: _highlightedVerseNotifier,
-                          highlightedBlockKey: _highlightedBlockKey,
-                          settingsController: widget.settingsController,
-                          onVerseTap: _onVerseTapped,
-                          bookmarkRevision: bookmarkRevision,
-                          onBookmarkChanged: () => bookmarkRevision.value++,
-                        ),
-                      );
-                    },
-                  ),
-                )
-              else
-                Positioned.fill(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (notification) {
-                      if (notification is ScrollStartNotification &&
-                          notification.dragDetails != null) {
-                        _pauseAutoScrollOnInteraction();
-                      }
-                      return false;
-                    },
-                    child: ScrollablePositionedList.builder(
-                      itemCount: Quran.totalPagesCount,
-                      itemScrollController: _itemScrollController,
-                      itemPositionsListener: _itemPositionsListener,
-                      scrollOffsetController: _scrollOffsetController,
-                      initialScrollIndex:
-                          (widget.initialPosition?.pageNumber ?? 1) - 1,
-                      padding: EdgeInsets.only(top: totalTopHeaderHeight + 10),
-                      itemBuilder: (context, index) => RepaintBoundary(
-                        child: QuranPageWidget(
-                          pageNumber: index + 1,
-                          fontSizeController: _fontSizeController,
-                          scaleFactor: _scaleFactor,
-                          highlightedVerseListenable: _highlightedVerseNotifier,
-                          highlightedBlockKey: _highlightedBlockKey,
-                          settingsController: widget.settingsController,
-                          onVerseTap: _onVerseTapped,
-                          bookmarkRevision: bookmarkRevision,
-                          onBookmarkChanged: () => bookmarkRevision.value++,
+                        itemBuilder: (context, index) => RepaintBoundary(
+                          child: QuranPageWidget(
+                            pageNumber: index + 1,
+                            fontSizeController: _fontSizeController,
+                            scaleFactor: _scaleFactor,
+                            highlightedVerseListenable:
+                                _highlightedVerseNotifier,
+                            highlightedBlockKey: _highlightedBlockKey,
+                            settingsController: widget.settingsController,
+                            onVerseTap: _onVerseTapped,
+                            bookmarkRevision: bookmarkRevision,
+                            onBookmarkChanged: () => bookmarkRevision.value++,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
-              // --- Pinned Info Header (animates in/out in landscape) ---
-              if (_isLandscape)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  top: _showHeader ? 0 : -infoHeaderHeight,
-                  left: 0,
-                  right: 0,
-                  height: infoHeaderHeight,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: _showHeader ? 1 : 0,
+                // --- Pinned Info Header (animates in/out in landscape) ---
+                if (_isLandscape)
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    top: _showHeader ? 0 : -infoHeaderHeight,
+                    left: 0,
+                    right: 0,
+                    height: infoHeaderHeight,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: _showHeader ? 1 : 0,
+                      child: PinnedHeader(
+                        settingsController: widget.settingsController,
+                        decoration: appBarDecoration,
+                        currentPositionNotifier: _currentPositionNotifier,
+                        goToPage: _jumpToPage,
+                      ),
+                    ),
+                  )
+                else
+                  Positioned(
+                    top: statusBarHeight + appBarHeight,
+                    left: 0,
+                    right: 0,
+                    height: infoHeaderHeight,
                     child: PinnedHeader(
-                      settingsController: widget.settingsController,
                       decoration: appBarDecoration,
+                      settingsController: widget.settingsController,
                       currentPositionNotifier: _currentPositionNotifier,
                       goToPage: _jumpToPage,
                     ),
                   ),
-                )
-              else
-                Positioned(
-                  top: statusBarHeight + appBarHeight,
-                  left: 0,
-                  right: 0,
-                  height: infoHeaderHeight,
-                  child: PinnedHeader(
-                    decoration: appBarDecoration,
-                    settingsController: widget.settingsController,
-                    currentPositionNotifier: _currentPositionNotifier,
-                    goToPage: _jumpToPage,
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
