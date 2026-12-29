@@ -58,10 +58,13 @@ class SettingsController extends ChangeNotifier {
   bool get isHorizontalScrolling => _isHorizontalScrolling;
   String get language => _language;
 
-  /// Current app locale, derived from [language] (`ar`/`en`).
+  /// Current app locale, derived from [language] (`ar`/`en`/`fr`).
   Locale get locale => Locale(_language);
 
-  bool get isEnglish => _language == 'en';
+  /// Whether the UI language is written in Latin letters (English/French),
+  /// which the bundled Arabic fonts lack — the context-free counterpart of
+  /// `BuildContext.isLatinLocale`.
+  bool get isLatin => _language != 'ar';
   FontFamily get fontFamily => _fontFamily;
   FontWeight get fontWeight => _fontWeight;
   TextAlignOption get textAlign => _textAlign;

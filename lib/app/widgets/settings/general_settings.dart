@@ -1,5 +1,9 @@
 part of 'settings_screen.dart';
 
+/// Autonyms for `SettingsService.supportedLanguages`, shown untranslated in
+/// the language picker so it stays usable in any active language.
+const _languageAutonyms = {'ar': 'العربية', 'en': 'English', 'fr': 'Français'};
+
 class GeneralSettings extends StatelessWidget {
   const new({required this.settingsController, super.key});
 
@@ -22,11 +26,19 @@ class GeneralSettings extends StatelessWidget {
               icon: Icons.language,
               child: SegmentedButton<String>(
                 style: _segmentStyle(context.colorScheme),
-                segments: const [
-                  // Autonyms: intentionally not translated, so the picker
-                  // stays usable whichever language is currently active.
-                  ButtonSegment(value: 'ar', label: Text('العربية')),
-                  ButtonSegment(value: 'en', label: Text('English')),
+                // The check mark would leave no room for three names on a
+                // narrow phone.
+                showSelectedIcon: false,
+                // Autonyms: intentionally not translated, so the picker
+                // stays usable whichever language is currently active.
+                // Built from supportedLanguages so adding a language needs
+                // no second edit here.
+                segments: [
+                  for (final language in SettingsService.supportedLanguages)
+                    ButtonSegment(
+                      value: language,
+                      label: Text(_languageAutonyms[language] ?? language),
+                    ),
                 ],
                 selected: {settingsController.language},
                 onSelectionChanged: (selected) =>

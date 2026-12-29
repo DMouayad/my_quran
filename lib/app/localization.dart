@@ -11,11 +11,12 @@ extension LocalizationContext on BuildContext {
   /// The localized strings for the current locale.
   AppLocalizations get l10n => AppLocalizations.of(this);
 
-  /// Whether the current locale is English.
-  bool get isEnglishLocale => Localizations.localeOf(this).languageCode == 'en';
+  /// Whether the current locale is written in Latin letters, which the bundled
+  /// Arabic fonts lack.
+  bool get isLatinLocale => Localizations.localeOf(this).languageCode != 'ar';
 
   /// Surah name in the current locale's language (Arabic name for Arabic
-  /// locales, English transliteration for English).
+  /// locales, transliteration for the others).
   String localizedSurahName(int surahNumber) => Quran.instance
       .getSurahNameLocalized(surahNumber, Localizations.localeOf(this));
 

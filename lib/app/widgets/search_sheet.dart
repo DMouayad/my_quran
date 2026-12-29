@@ -393,7 +393,11 @@ class SearchResultItem extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
-                      fontFamily: FontFamily.arabicNumbersFontFamily.name,
+                      // Latin (transliterated) surah names have no glyphs in
+                      // the bundled Arabic fonts; inherit the theme font.
+                      fontFamily: context.isLatinLocale
+                          ? null
+                          : FontFamily.arabicNumbersFontFamily.name,
                     ),
                   ),
                 ),

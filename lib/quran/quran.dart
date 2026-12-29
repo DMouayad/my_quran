@@ -272,12 +272,12 @@ class Quran {
   }
 
   ///Takes [surahNumber] and [locale] and returns the Surah name in the
-  ///language of [locale]: the English (transliterated) name for English
-  ///locales, the Arabic name otherwise.
+  ///script of [locale]: the Arabic name for Arabic, the transliterated name
+  ///otherwise.
   String getSurahNameLocalized(int surahNumber, Locale locale) {
-    return locale.languageCode == 'en'
-        ? getSurahName(surahNumber)
-        : getSurahNameArabic(surahNumber);
+    return locale.languageCode == 'ar'
+        ? getSurahNameArabic(surahNumber)
+        : getSurahName(surahNumber);
   }
 
   ///Takes [surahNumber] returns the Surah name in Arabic

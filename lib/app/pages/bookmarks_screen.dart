@@ -346,8 +346,12 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
-                                  fontFamily:
-                                      FontFamily.arabicNumbersFontFamily.name,
+                                  // "Verse … • Page …" is Latin outside
+                                  // Arabic, and the bundled Arabic fonts have
+                                  // no Latin glyphs; inherit the theme font.
+                                  fontFamily: context.isLatinLocale
+                                      ? null
+                                      : FontFamily.arabicNumbersFontFamily.name,
                                 ),
                           ),
                         ],
@@ -727,7 +731,12 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           ctx.l10n.deleteBookmarkConfirm(surahName, _fmt(bookmark.verse)),
           style: TextStyle(
             fontSize: 16,
-            fontFamily: FontFamily.arabicNumbersFontFamily.name,
+            // The confirmation sentence is Latin outside Arabic, and the
+            // bundled Arabic fonts have no Latin glyphs; inherit the theme
+            // font instead of falling back per-glyph.
+            fontFamily: ctx.isLatinLocale
+                ? null
+                : FontFamily.arabicNumbersFontFamily.name,
           ),
         ),
         actions: [

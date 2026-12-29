@@ -6,6 +6,7 @@ import 'package:my_quran/app/font_size_controller.dart';
 import 'package:my_quran/app/localization.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/backup_service.dart';
+import 'package:my_quran/app/services/settings_service.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/theme.dart';
 import 'package:my_quran/app/utils.dart';
@@ -547,7 +548,11 @@ class _Stepper extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                fontFamily: FontFamily.arabicNumbersFontFamily.name,
+                // The value (e.g. "4 pages/min") is Latin outside Arabic,
+                // and the bundled Arabic fonts have no Latin glyphs.
+                fontFamily: context.isLatinLocale
+                    ? null
+                    : FontFamily.arabicNumbersFontFamily.name,
                 color: scheme.onSurface,
               ),
             ),
@@ -606,11 +611,13 @@ class _SegmentedRow extends StatelessWidget {
             spacing: 14,
             children: [
               Icon(icon, size: 22, color: colorScheme.onSurfaceVariant),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
